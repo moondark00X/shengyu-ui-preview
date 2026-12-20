@@ -1,0 +1,42 @@
+{% from "components.html" import icon, playlist_card with context %}
+<div class="section-header">
+  <div>
+    {% if catalog.q or catalog.tag or catalog.page > 1 %}
+    <h1 class="catalog-title">{{ '搜索结果' if catalog.q else '探索歌单' }}</h1>
+    {% else %}<h2>探索歌单</h2>{% endif %}
+    <p class="section-meta">{% if catalog.q %}“{{ catalog.q }}” · {% endif %}{{ catalog.total }} 份歌单</p>
+  </div>
+  <form class="sort-form" action="{{ url_for('web.discover') }}" method="get" data-catalog-sort>
+    {% if catalog.q %}<input type="hidden" name="q" value="{{ catalog.q }}">{% endif %}
+    {% if catalog.tag %}<input type="hidden" name="tag" value="{{ catalog.tag }}">{% endif %}
+    <label class="sr-only" for="catalog-sort">排序方式</label>
+    <select id="catalog-sort" name="sort">
+      {% for id, label in sorts.items() %}<option value="{{ id }}"{% if catalog.sort == id %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button class="button button-small button-secondary" type="submit">应用</button></noscript>
+  </form>
+</div>
+<nav class="filter-list" aria-label="按音乐类型筛选">
+  {% for tag in [''] + filters %}
+  <a class="chip{% if catalog.tag == tag %} chip-selected{% endif %}" href="{{ url_for('web.discover', q=catalog.q or none, tag=tag or none, sort=catalog.sort if catalog.sort != 'popular' else none) }}" data-catalog-link{% if catalog.tag == tag %} aria-current="true"{% endif %}>{{ tag or '全部' }}</a>
+  {% endfor %}
+</nav>
+{% if catalog.items %}
+<div class="playlist-grid">
+  {% for item in catalog.items %}{{ playlist_card(item, eager=loop.index <= 2) }}{% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <span class="empty-icon">{{ icon('search', 28) }}</span>
+  <h3>没有找到匹配的歌单</h3>
+  <p>{{ '试试其他关键词，或清除当前筛选。' if catalog.q or catalog.tag else '导入歌单后，这里会显示音乐目录。' }}</p>
+  {% if catalog.q or catalog.tag %}<a class="button button-secondary" href="{{ url_for('web.discover') }}" data-catalog-link>清除筛选</a>{% endif %}
+</div>
+{% endif %}
+{% if catalog.pages > 1 %}
+<nav class="pagination" aria-label="歌单分页">
+  {% if catalog.page > 1 %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q or none, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page-1) }}" data-catalog-link>上一页</a>{% endif %}
+  <span>第 {{ catalog.page }} / {{ catalog.pages }} 页</span>
+  {% if catalog.page < catalog.pages %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q or none, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page+1) }}" data-catalog-link>下一页</a>{% endif %}
+</nav>
+{% endif %}

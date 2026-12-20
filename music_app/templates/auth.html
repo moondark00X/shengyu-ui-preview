@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "components.html" import icon with context %}
+{% block content %}
+<div class="account-layout">
+  <section class="account-intro">
+    <h1>{{ '创建账户' if register else '欢迎回来' }}</h1>
+    <p>{{ '保存喜欢的音乐风格，开始建立你的歌单推荐。' if register else '继续探索歌单，查看你的音乐偏好与评分。' }}</p>
+  </section>
+  <section class="form-panel" aria-label="{{ '注册表单' if register else '登录表单' }}">
+    <form method="post" class="stack-form" data-form-errors>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ destination or '' }}">
+      <div class="form-field">
+        <label for="username">用户名</label>
+        <input id="username" name="username" type="text" value="{{ values.get('username', '') }}" minlength="3" maxlength="24" autocomplete="username" required {% if errors.username %}aria-invalid="true" aria-describedby="username-error"{% endif %}>
+        {% if errors.username %}<p id="username-error" class="field-error">{{ errors.username }}</p>{% endif %}
+      </div>
+      <div class="form-field">
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" minlength="8" maxlength="128" autocomplete="{{ 'new-password' if register else 'current-password' }}" required {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% elif register %}aria-describedby="password-help"{% endif %}>
+        {% if errors.password %}<p id="password-error" class="field-error">{{ errors.password }}</p>{% elif register %}<p id="password-help" class="field-help">使用 8–128 个字符。</p>{% endif %}
+      </div>
+      <button class="button button-primary button-full" type="submit">{{ '创建账户' if register else '登录' }} {{ icon('arrow', 17) }}</button>
+    </form>
+    {% if register %}<p class="account-alternate">已有账户？<a class="inline-link" href="{{ url_for('auth.login', next=destination) }}">登录</a></p>
+    {% else %}<p class="account-alternate">还没有账户？<a class="inline-link" href="{{ url_for('auth.register', next=destination) }}">创建账户</a></p>{% endif %}
+  </section>
+</div>
+{% endblock %}

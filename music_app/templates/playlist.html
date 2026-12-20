@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "components.html" import cover, icon, playlist_card, rating_form with context %}
+{% macro track_line(song, position, rows, source) %}
+  <span class="track-position">{{ position }}</span>
+  <span class="track-title">{{ song.name or '曲目 ' ~ song.id }}</span>
+  <span class="track-artist">{{ song.artist or '—' }}</span>
+  {% if rows %}
+  <span class="comment-count">{{ icon('comment', 16) }}{{ rows|length }}<span class="sr-only">条收录评论</span>{{ icon('chevron', 14) }}</span>
+  <span class="track-preview" aria-hidden="true">{{ rows[0].body }}</span>
+  {% elif source %}
+  <a class="track-source" href="{{ source }}" target="_blank" rel="noopener noreferrer" aria-label="{{ song.name }} 暂未收录短评，去网易云查看">去原站 {{ icon('external', 14) }}</a>
+  {% endif %}
+{% endmacro %}
+{% block content %}
+<a class="inline-link breadcrumb" href="{{ url_for('web.discover') }}">{{ icon('back', 17) }} 发现音乐</a>
+<article class="playlist-detail">
+  <div class="detail-art">{{ cover(item, 'detail', eager=true) }}</div>
+  <div class="detail-copy">
+    <div class="detail-tags">
+      {% if item.category %}<a class="chip" href="{{ url_for('web.discover', tag=item.category) }}">分类 · {{ item.category }}</a>{% endif %}
+      {% if not item.tags %}<span class="section-meta">暂无原始标签</span>{% endif %}
+      {% for tag in item.tags[:5] %}<a class="chip" href="{{ url_for('web.discover', tag=tag) }}">{{ tag }}</a>{% endfor %}
+    </div>
+    <h1>{{ item.name }}</h1>
+    {% if item.creator %}<p class="detail-creator">由 {{ item.creator }} 创建</p>{% endif %}
+    <dl class="detail-stats">
+      <div><dt>播放</dt><dd>{{ item.play_count|compact_number }}</dd></div>
+      <div><dt>收藏</dt><dd>{{ item.subscribed_count|compact_number }}</dd></div>
+      <div><dt>曲目</dt><dd>{{ (item.track_count if item.track_count is not none else songs|length or none)|compact_number }}</dd></div>
+    </dl>
+    <div class="detail-actions">
+      {% if user %}
+        {{ rating_form(item, rating, csrf_token()) }}
+      {% else %}
+        <a class="button button-primary" href="{{ url_for('auth.login', next=request.path) }}">{{ icon('star', 17) }} 登录后评分</a>
+      {% endif %}
+      {% if item.source_url %}<a class="inline-link source-link" href="{{ item.source_url }}" target="_blank" rel="noopener noreferrer">查看原歌单 {{ icon('external', 16) }}</a>{% endif %}
+    </div>
+  </div>
+</article>
+
+{% if item.description %}
+<section class="detail-section">
+  <h2>歌单简介</h2>
+  <p class="playlist-description">{{ item.description }}</p>
+</section>
+{% endif %}
+{% set netease = item.source_url and item.source_url.startswith('https://music.163.com/') %}
+<section class="detail-section" id="tracks">
+  <div class="section-header">
+    <div>
+      <h2>曲目</h2>
+      <p class="section-meta">{% if not songs %}暂无曲目明细{% elif item.track_count is not none and item.track_count != songs|length %}已收录 {{ songs|length }} 首，原歌单标注 {{ item.track_count }} 首{% else %}共 {{ songs|length }} 首{% endif %}{% if discussions %} · {{ discussions|length }} 首有短评{% endif %}</p>
+    </div>
+    {% if discussions %}
+    <label class="preview-switch"><input type="checkbox" id="show-previews" checked>短评预览</label>
+    {% endif %}
+  </div>
+  {% if discussions %}
+  <p class="section-meta comment-source" id="comments">{% if netease %}选自网易云音乐公开评论，点赞数以采集时为准。{% endif %}点曲目展开本站收录的短评。{% if discussions|length < songs|length and netease %}未收录的可去原站查看。{% endif %}</p>
+  {% endif %}
+  {% if songs %}
+  <ol class="track-list">
+    {% for song, position in songs %}
+    {% set rows = discussions.get(song.id) %}
+    {% set source = 'https://music.163.com/song?id=' ~ song.id if netease and song.id.isdecimal() else '' %}
+    <li>
+      {% if rows %}
+      <details class="song-discussion" id="comments-{{ song.id }}">
+        <summary class="track-line">{{ track_line(song, position, rows, source) }}</summary>
+        <div class="comment-feed">
+          {% for row in rows %}
+          <div class="song-comment">
+            <p>{{ row.body }}</p>
+            <small>{% if row.published_at %}<time>{{ row.published_at|comment_date }}</time>{% endif %}{% if row.liked_count %}<span>{{ row.liked_count|compact_number }} 人赞过</span>{% endif %}</small>
+          </div>
+          {% endfor %}
+          <div class="comment-footer">
+            {% if source %}<a class="track-source" href="{{ source }}" target="_blank" rel="noopener noreferrer">去网易云查看 {{ icon('external', 14) }}</a>{% endif %}
+            <button type="button" hidden data-collapse-comments>收起短评 {{ icon('chevron', 15) }}</button>
+          </div>
+        </div>
+      </details>
+      {% else %}
+      <div class="track-line">{{ track_line(song, position, rows, source) }}</div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+  {% if songs|length > 30 %}<a class="inline-link" href="#tracks">返回曲目开头</a>{% endif %}
+  {% endif %}
+</section>
+{% if related %}
+<section class="detail-section">
+  <h2>同类歌单</h2>
+  <div class="playlist-grid related-grid">{% for item in related %}{{ playlist_card(item) }}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "components.html" import cover, icon with context %}
+{% block content %}
+<section class="hero" data-discovery-hero {% if catalog.q or catalog.tag or catalog.page > 1 %}hidden{% endif %} aria-labelledby="discover-title">
+  <div class="hero-copy">
+    <h1 id="discover-title">今天，想听点什么？</h1>
+    <p>从一份歌单开始，找到喜欢的声音。</p>
+    <div class="hero-actions">
+      <a class="button button-primary" href="{{ url_for('web.recommendations') }}">{{ icon('spark', 17) }} 为你推荐</a>
+      <a class="inline-link" href="#explore">浏览歌单 {{ icon('arrow', 17) }}</a>
+    </div>
+  </div>
+  {% if featured %}
+  <a class="feature-card" href="{{ url_for('web.playlist', item_id=featured.id) }}">
+    {{ cover(featured, 'feature', eager=true) }}
+    <span class="feature-shade"></span>
+    <span class="feature-caption">
+      <span class="feature-text">
+        <span class="feature-label">精选歌单{% if featured.category %} · {{ featured.category }}{% endif %}</span>
+        <strong>{{ featured.name }}</strong>
+      </span>
+      <span class="feature-arrow">{{ icon('arrow', 20) }}</span>
+    </span>
+  </a>
+  {% endif %}
+</section>
+
+<section id="explore" aria-label="歌单搜索与筛选" data-discovery data-endpoint="{{ url_for('api.playlists') }}" data-history-endpoint="{{ url_for('api.search_history') }}">
+  <p class="sr-only" role="status" data-search-announcement></p>
+  <div class="search-error notice notice-error" data-search-error hidden>
+    <span>暂时无法更新歌单。</span><button class="inline-link" type="button" data-search-retry>重试</button>
+  </div>
+  <div data-catalog-results>
+    {% include "fragments/catalog.html" %}
+  </div>
+</section>
+{% endblock %}

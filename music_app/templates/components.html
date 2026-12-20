@@ -1,0 +1,67 @@
+{% macro icon(name, size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name == 'discover' %}<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/>
+{% elif name == 'spark' %}<path d="M12 2.5 14.3 9.7 21.5 12l-7.2 2.3-2.3 7.2-2.3-7.2L2.5 12l7.2-2.3L12 2.5Z"/>
+{% elif name == 'star' %}<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9L12 3Z"/>
+{% elif name == 'chart' %}<path d="M4 4v16h16M9 15v-4m5 4V7m5 8v-6"/>
+{% elif name == 'tune' %}<path d="M4 7h5m4 0h7M4 12h10m4 0h2M4 17h2m4 0h10"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>
+{% elif name == 'search' %}<circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>
+{% elif name == 'arrow' %}<path d="M4 12h15m-6-6 6 6-6 6"/>
+{% elif name == 'back' %}<path d="M20 12H5m6-6-6 6 6 6"/>
+{% elif name == 'external' %}<path d="M13 5h6v6m0-6-8 8m7 0v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>
+{% elif name == 'headphones' %}<path d="M3.5 14v-2a8.5 8.5 0 0 1 17 0v2M3.5 14v4a1 1 0 0 0 1 1h2v-6h-2a1 1 0 0 0-1 1Zm17 0v4a1 1 0 0 1-1 1h-2v-6h2a1 1 0 0 1 1 1Z"/>
+{% elif name == 'music' %}<path d="M9 18V6l11-3v12M9 8l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/>
+{% elif name == 'check' %}<path d="m5 12 4 4L19 6"/>
+{% elif name == 'chevron' %}<path d="m9 5 7 7-7 7"/>
+{% elif name == 'comment' %}<path d="M21 11.5a9 8 0 0 1-9 8c-1.2 0-2.3-.2-3.3-.5L3 21l1.5-5.1A7.4 7.4 0 0 1 3 11.5a9 8 0 0 1 18 0Z"/><path d="M8 10h8m-8 4h5"/>
+{% elif name == 'logout' %}<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5m4-4 4-4-4-4m4 4H8"/>
+{% elif name == 'user' %}<circle cx="12" cy="8" r="3.2"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/>
+{% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro cover(item, variant='card', eager=false) -%}
+{% set src = cover_src(item) %}
+<span class="cover-frame cover-{{ variant }}{% if not src %} cover-missing{% endif %}" aria-hidden="true">
+  <span class="cover-placeholder">{{ icon('music', 28 if variant != 'small' else 18) }}</span>
+  {% if src %}
+  <img src="{{ src }}" width="520" height="520" alt="" decoding="async"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>
+  {% endif %}
+</span>
+{%- endmacro %}
+
+{% macro playlist_card(item, eager=false) %}
+<a class="playlist-card" href="{{ url_for('web.playlist', item_id=item.id) }}">
+  <div class="card-art">
+    {{ cover(item, eager=eager) }}
+    {% if item.play_count is not none %}<span class="play-count">{{ icon('headphones', 14) }} <span>{{ item.play_count|compact_number }}</span><span class="sr-only">次播放</span></span>{% endif %}
+  </div>
+  <span class="card-title" title="{{ item.name }}">{{ item.name }}</span>
+  <span class="card-meta">
+    {% if item.category %}{{ item.category }}{% endif %}
+    {% if item.track_count is not none %}{% if item.category %}<span aria-hidden="true">·</span>{% endif %}{{ item.track_count }} 首{% endif %}
+    {% if not item.category and item.track_count is none %}歌单{% endif %}
+  </span>
+</a>
+{% endmacro %}
+
+{% macro rating_form(item, rating, token, return_to='detail') %}
+<form class="rating-form" data-rating-form data-rating-api="{{ url_for('api.rating_api', item_id=item.id) }}" data-confirmed="{{ rating.stars if rating else '' }}" action="{{ url_for('web.rating_form', item_id=item.id) }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ token }}">
+  <input type="hidden" name="return_to" value="{{ return_to }}">
+  <fieldset class="rating-fieldset">
+    <legend class="sr-only">为 {{ item.name }} 评分</legend>
+    <div class="stars">
+    {% for number in range(1, 6) %}
+      <label class="star-option">
+        <input class="sr-only" type="radio" name="stars" value="{{ number }}" {% if rating and number == rating.stars %}checked{% endif %} required>
+        <span aria-hidden="true">★</span><span class="sr-only">{{ number }} 星</span>
+      </label>
+    {% endfor %}
+    </div>
+  </fieldset>
+  <button class="button button-small button-secondary" type="submit">保存评分</button>
+  <span class="form-status" aria-live="polite" data-rating-status>{{ '已评 ' ~ rating.stars ~ ' 星' if rating else '' }}</span>
+  {% if return_to != 'ratings' %}<a class="inline-link refresh-link" href="{{ url_for('web.recommendations') }}" data-rating-refresh hidden>查看更新后的推荐 {{ icon('arrow', 15) }}</a>{% endif %}
+</form>
+{% endmacro %}

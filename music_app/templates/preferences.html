@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "components.html" import icon with context %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>音乐偏好</h1><p>告诉我们你喜欢的风格、场景和心情。</p></div>
+</div>
+<form class="form-panel profile-panel stack-form" method="post" data-form-errors>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="form-field profile-name">
+    <label for="display-name">显示名称</label>
+    <input id="display-name" name="display_name" value="{{ values.display_name }}" maxlength="50" required {% if errors.display_name %}aria-invalid="true" aria-describedby="display-error"{% endif %}>
+    {% if errors.display_name %}<p class="field-error" id="display-error">{{ errors.display_name }}</p>{% endif %}
+  </div>
+  <fieldset class="preference-group" aria-describedby="genre-help{% if errors.tags %} genre-error{% endif %}">
+    <legend>喜欢的音乐类型</legend>
+    <p class="field-help" id="genre-help">可选最多 8 种。新选项来自当前目录的分类与标签。</p>
+    <div class="preference-choices">
+    {% for genre in genres %}
+      <label class="choice-chip"><input class="sr-only" type="checkbox" name="tags" value="{{ genre }}" {% if genre in values.tags %}checked{% endif %} {% if errors.tags and loop.first %}aria-invalid="true"{% endif %}><span>{{ genre }}</span></label>
+    {% endfor %}
+    </div>
+    {% if missing %}<p class="section-meta">已保留原偏好「{{ missing|join('、') }}」。当前目录没有对应分类或标签，可另选其他类型。</p>{% endif %}
+    {% if errors.tags %}<p class="field-error" id="genre-error">{{ errors.tags }}</p>{% endif %}
+  </fieldset>
+  {% for name, legend, choices in [('scene', '常听音乐的场景', scenes), ('mood', '喜欢的音乐氛围', moods)] %}
+  <fieldset class="preference-group" {% if errors.get(name) %}aria-describedby="{{ name }}-error"{% endif %}>
+    <legend>{{ legend }}</legend>
+    <div class="preference-choices">
+    {% for choice in [''] + choices|list %}
+      <label class="choice-chip"><input class="sr-only" type="radio" name="{{ name }}" value="{{ choice }}" {% if (values[name] or '') == choice %}checked{% endif %} {% if errors.get(name) and loop.first %}aria-invalid="true"{% endif %}><span>{{ choice or '不限' }}</span></label>
+    {% endfor %}
+    </div>
+    {% if errors.get(name) %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}
+  </fieldset>
+  {% endfor %}
+  <div class="form-actions"><button class="button button-primary" type="submit">保存偏好 {{ icon('arrow', 17) }}</button><a class="inline-link" href="{{ url_for('web.recommendations') }}">返回推荐</a></div>
+</form>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "components.html" import icon with context %}
+{% block head %}
+<script defer src="{{ url_for('static', filename='vendor/echarts-6.1.0.min.js') }}"></script>
+<script defer src="{{ url_for('static', filename='charts.js') }}"></script>
+{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h1>数据分析</h1><p>查看歌单目录、评分分布和推荐实验。</p></div>
+</div>
+<dl class="dashboard-stats">
+  <div><dt>目录歌单</dt><dd>{{ data.playlist_count }} <span>份</span></dd></div>
+  <div><dt>采集评论</dt><dd>{{ data.comment_count }} <span>条</span></dd></div>
+  <div><dt>本站评分</dt><dd>{{ data.rating_count }} <span>条</span></dd></div>
+</dl>
+{% if data.source %}<p class="section-meta dataset-source">数据来源 · {{ data.source }}</p>{% endif %}
+{% if data.evaluation_stale %}<p class="notice">歌单目录或算法版本已变更，已隐藏不匹配的评价，请重新运行离线评价。</p>{% endif %}
+{% if data.observed_evaluation %}
+{% set real = data.observed_evaluation %}
+<p class="section-meta">本站评分为实时总数，包含测试记录。观测快照（{{ real.evaluated_at[:10] }} UTC）排除 {{ real.excluded_test_ratings|default(0) }} 条已核对的测试评分 · {{ real.rated_users }} 位有评分的用户 · {{ real.test_users }} 位进入测试 · {{ real.test_count }} 条测试评分{% if not real.test_users %} · 样本不足，暂无法计算真实测试指标{% endif %}</p>
+{% endif %}
+<div class="chart-grid">
+  {% for chart in data.charts %}
+  <section class="chart-panel" aria-labelledby="title-{{ chart.key }}">
+    <div class="chart-title"><h2 id="title-{{ chart.key }}">{{ chart.title }}</h2><span>{{ chart.unit }}</span></div>
+    {% if chart.key == 'evaluation' and data.evaluation and data.evaluation.synthetic %}
+    <p class="form-status">模拟评分实验 · {{ data.evaluation.item_count }} 份歌单 · 仅验证评价流程</p>
+    {% endif %}
+    {% if chart.rows %}
+    <div class="chart-view" data-chart="{{ chart.key }}" aria-hidden="true"></div>
+    <script type="application/json" id="data-{{ chart.key }}">{{ chart.rows|tojson }}</script>
+    <details class="chart-details">
+      <summary>查看数据表</summary>
+      <table class="data-table"><thead><tr><th scope="col">项目</th><th scope="col">{{ chart.unit }}</th></tr></thead><tbody>
+        {% for label, value in chart.rows %}<tr><th scope="row">{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}
+      </tbody></table>
+    </details>
+    {% else %}
+    <p class="chart-empty">{{ chart.empty }}</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% if data.comment_sample_count %}
+<section class="detail-section">
+  <h2>评论关键词</h2>
+  <p class="section-meta">共 {{ data.song_count }} 首不同的歌曲，已收录其中 {{ data.comment_song_count }} 首的公开评论。以下按最近 {{ data.comment_sample_count }} 条样本统计关键词，同首歌在不同歌单中只计一次。</p>
+  {% if data.comment_terms %}
+  <dl class="comment-terms">
+    {% for word, count in data.comment_terms %}<div><dt>{{ word }}</dt><dd>{{ count }} 条</dd></div>{% endfor %}
+  </dl>
+  {% else %}<p class="section-meta">本次样本未匹配预设主题词。</p>{% endif %}
+  {% if examples %}
+  <h3 class="sample-heading">歌曲评论选读</h3>
+  <div class="filter-list">
+    {% for song in examples %}
+    <a class="chip" href="{{ url_for('web.playlist', item_id=song.playlist_id, _anchor='comments-' ~ song.id) }}">{{ song.name or '曲目 ' ~ song.id }}</a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
+{% if data.evaluation and data.evaluation.test_users %}
+{% set report = data.evaluation %}
+<section class="detail-section experiment-section">
+  <div class="section-header"><div><h2>离线评价结果</h2><p class="section-meta">{{ '模拟评分' if report.synthetic else '本站显式评分' }} · {{ report.test_users }} 位测试用户 · {{ report.test_count }} 条测试评分</p></div></div>
+  <details class="chart-details experiment-details">
+    <summary>查看全部指标和消融对比</summary>
+    <p>{{ report.split }}。随机种子 {{ report.seed }}，有 {{ report.test_users_without_positive }} 位测试用户无正反馈。</p>
+    <p>按内容、用户协同、歌单协同、热度依次列出。线上默认为 35%、25%、25%、15%。本次验证集选中 {% for key in ['content', 'user_cf', 'item_cf', 'popularity'] %}{{ '%.0f'|format(report.weights[key]*100) }}%{{ '、' if not loop.last else '。' }}{% endfor %}排序均值只计算测试集中有正反馈的 {{ report.test_users - report.test_users_without_positive }} 人。</p>
+    <div class="table-scroll" tabindex="0" aria-label="排名指标">
+    <table class="data-table">
+      <thead><tr><th scope="col">方法</th><th scope="col">Precision@10</th><th scope="col">Recall@10</th><th scope="col">HitRate@10</th><th scope="col">NDCG@10</th><th scope="col">覆盖率</th></tr></thead>
+      <tbody>{% for key, scores in report.ranking.items() %}<tr><th scope="row">{{ eval_methods[key] }}</th>{% for score in [scores.precision, scores.recall, scores.hit_rate, scores.ndcg, scores.coverage] %}<td>{{ '%.3f'|format(score) if score is not none else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+    </div>
+    <div class="table-scroll" tabindex="0" aria-label="五星预测指标">
+    <table class="data-table">
+      <thead><tr><th scope="col">评分预测</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">预测覆盖率</th><th scope="col">共同样本 MAE</th><th scope="col">共同样本数</th></tr></thead>
+      <tbody>{% for key, scores in report.prediction.items() %}<tr><th scope="row">{{ eval_methods[key] }}</th>{% for score in [scores.mae, scores.rmse, scores.coverage, scores.shared.mae] %}<td>{{ '%.3f'|format(score) if score is not none else '—' }}</td>{% endfor %}<td>{{ scores.shared.predictions }}</td></tr>{% endfor %}</tbody>
+    </table>
+    </div>
+  </details>
+</section>
+{% endif %}
+{% endblock %}

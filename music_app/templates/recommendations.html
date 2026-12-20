@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "components.html" import icon with context %}
+{% block head %}{% if demo %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  {% if demo %}
+  <div><h1>协同过滤模拟演示</h1><p>用模拟用户的评分，在 {{ recommendation.catalog_size }} 份歌单中演示推荐算法。切换推荐方式并展开“为什么推荐”，可对比用户协同、歌单协同和混合推荐的依据。</p><p>本页只读，使用线上默认权重。演示不读取或修改你的个人评分。</p></div>
+  <a class="button button-secondary" href="{{ url_for('web.recommendations') }}">返回推荐</a>
+  {% else %}
+  <div><h1>为你推荐</h1><p>从熟悉的风格出发，发现下一份喜欢的歌单。</p></div>
+  {% endif %}
+</div>
+{% if not user and not demo %}
+<div class="notice recommendation-notice">
+  <span>正在浏览热门歌单。登录后可根据偏好和评分获得个性化推荐。</span>
+  <a class="inline-link" href="{{ url_for('auth.login', next=destination_path) }}">登录 {{ icon('arrow', 16) }}</a>
+</div>
+{% endif %}
+<section {% if not demo %}data-recommendation-page data-refresh-url="{{ url_for('api.recommendation_refresh') }}" data-method="{{ method }}"{% endif %} aria-label="推荐歌单列表">
+  <div class="recommendation-toolbar">
+    <nav class="filter-list" aria-label="推荐方式">
+      {% for value, label in methods.items() %}
+      <a class="chip{% if method == value %} chip-selected{% endif %}" href="{{ url_for('web.recommendation_demo' if demo else 'web.recommendations', method=value) }}"{% if method == value %} aria-current="true"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% if user and not demo %}<button type="button" class="button button-small button-secondary" data-refresh-recommendations>更新推荐</button>{% endif %}
+  </div>
+  <p class="form-status" role="status" data-recommendation-status></p>
+  <div data-recommendation-results>{% include "fragments/recommendations.html" %}</div>
+</section>
+{% endblock %}

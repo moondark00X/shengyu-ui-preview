@@ -1,0 +1,9 @@
+.venv/
+.local/
+instance/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+data/collected/
+

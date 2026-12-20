@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "components.html" import icon with context %}
+{% block content %}
+<section class="empty-state error-page">
+  <span class="empty-icon">{{ icon('music', 28) }}</span>
+  <h1>{{ title if code == 503 else ('找不到此页面' if code == 404 else '请求未完成') }}</h1>
+  <p>{{ message }}</p>
+  <a class="button button-secondary" href="{{ url_for('web.discover') }}">返回发现页 {{ icon('arrow', 17) }}</a>
+</section>
+{% endblock %}

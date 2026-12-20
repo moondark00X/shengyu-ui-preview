@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "components.html" import cover, icon, rating_form with context %}
+{% block content %}
+<div class="page-heading"><div><h1>我的评分</h1><p>{{ total }} 份已评分歌单</p></div><a class="button button-secondary" href="{{ url_for('web.discover') }}">浏览歌单 {{ icon('arrow', 16) }}</a></div>
+{% if ratings %}
+<ul class="rating-list">
+  {% for rating, item in ratings %}
+  <li>
+    <a class="rating-item-link" href="{{ url_for('web.playlist', item_id=item.id) }}">{{ cover(item, 'small') }}<span><strong>{{ item.name }}</strong><small>{{ rating.updated_at.strftime('%Y-%m-%d') }}</small></span></a>
+    {{ rating_form(item, rating, csrf_token(), 'ratings') }}
+  </li>
+  {% endfor %}
+</ul>
+{% if pages > 1 %}
+<nav class="pagination" aria-label="评分分页">
+  {% if page > 1 %}<a class="button button-small button-secondary" href="{{ url_for('web.my_ratings', page=page-1) }}">上一页</a>{% endif %}
+  <span>第 {{ page }} / {{ pages }} 页</span>
+  {% if page < pages %}<a class="button button-small button-secondary" href="{{ url_for('web.my_ratings', page=page+1) }}">下一页</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty-state"><span class="empty-icon">{{ icon('star', 28) }}</span><h2>还没有评分</h2><p>打开一份喜欢的歌单，给它打个分。</p><a class="button button-primary" href="{{ url_for('web.discover') }}">发现音乐</a></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% from "components.html" import icon with context %}
+{% set destination_path = (request.full_path if request.query_string else request.path) if request.blueprint != 'auth' else destination|default(none) %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F7F9">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{{ title }} · 声屿</title>
+  <link rel="icon" href="{{ url_for('favicon') }}" type="image/x-icon">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body data-signed-in="{{ 'true' if user else 'false' }}">
+  <a class="skip-link" href="#main">跳至主要内容</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="站点导航">
+      <a class="brand" href="{{ url_for('web.discover') }}" aria-label="声屿首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>声屿</span>
+      </a>
+      <nav class="navigation" aria-label="主要导航">
+        {% for id, endpoint, symbol, label in [
+          ('discover', 'web.discover', 'discover', '发现音乐'),
+          ('recommendations', 'web.recommendations', 'spark', '为你推荐'),
+          ('ratings', 'web.my_ratings', 'star', '我的评分'),
+          ('analytics', 'web.analytics', 'chart', '数据分析')
+        ] %}
+        <a href="{{ url_for(endpoint) }}"{% if active == id %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-bottom">
+        {% if user %}
+        <a class="account-card" href="{{ url_for('web.preferences') }}"{% if active == 'preferences' %} aria-current="page"{% endif %}>
+          <span class="avatar">{{ user.display_name[:1] }}</span>
+          <span class="account-text"><strong>{{ user.display_name }}</strong><small>音乐偏好</small></span>
+          {{ icon('chevron', 16) }}
+        </a>
+        {% else %}
+        <a class="account-card" href="{{ url_for('auth.login', next=destination_path) }}" data-login-return>
+          <span class="avatar">{{ icon('user', 18) }}</span><span class="account-text"><strong>登录</strong><small>管理偏好与评分</small></span>{{ icon('chevron', 16) }}
+        </a>
+        {% endif %}
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <form class="search-form" action="{{ url_for('web.discover') }}" method="get" role="search" data-history-endpoint="{{ url_for('api.search_history') }}" {% if active == 'discover' %}data-live-search{% endif %}>
+          <button aria-label="搜索歌单" type="submit" class="search-icon">{{ icon('search', 20) }}</button>
+          <label class="sr-only" for="catalog-search">搜索歌单、标签或创建者</label>
+          <input id="catalog-search" name="q" type="search" autocomplete="off" maxlength="120" placeholder="搜索歌单、风格或创建者" value="{{ catalog.q if catalog is defined else '' }}">
+        </form>
+        <div class="topbar-actions">
+          {% if app_mode == 'demo' %}<span class="dataset-label">合成演示</span>{% elif app_mode == 'preview' %}<span class="dataset-label">本地预览</span>{% endif %}
+          {% if user %}
+          <a class="icon-button preference-shortcut" href="{{ url_for('web.preferences') }}" aria-label="音乐偏好">{{ icon('tune', 20) }}</a>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="icon-button" type="submit" aria-label="退出登录" title="退出登录">{{ icon('logout', 19) }}</button>
+          </form>
+          {% else %}
+          <a class="button button-secondary button-small" href="{{ url_for('auth.login', next=destination_path) }}" data-login-return>登录</a>
+          {% endif %}
+        </div>
+      </header>
+      <main id="main" tabindex="-1" class="main-content">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
+        {% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
