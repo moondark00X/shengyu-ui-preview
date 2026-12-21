@@ -1,0 +1,1663 @@
+body[data-page="ratings"],
+body[data-page="analytics"],
+body:is([data-page="preferences"], [data-page="playlist"]) {
+  --text: #eef1f6;
+  --muted: #9199aa;
+  --line: rgba(207, 219, 240, .13);
+  --surface: rgba(15, 20, 33, .76);
+  --surface-soft: rgba(255, 255, 255, .035);
+  --primary: #a8dfd8;
+  --accent: #bfe8e3;
+  --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, Georgia, serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  overflow-x: clip;
+  color: var(--text);
+  background: #060812;
+  color-scheme: dark;
+}
+
+body[data-page="ratings"]::before,
+body[data-page="analytics"]::before,
+body:is([data-page="preferences"], [data-page="playlist"])::before {
+  z-index: 0;
+  inset: -8%;
+  width: auto;
+  height: auto;
+  background: url("topography.svg") center / 1000px repeat;
+  opacity: .085;
+  mix-blend-mode: screen;
+  animation: pattern-drift 42s ease-in-out infinite alternate;
+}
+
+body[data-page="ratings"]::after,
+body[data-page="analytics"]::after,
+body:is([data-page="preferences"], [data-page="playlist"])::after {
+  z-index: 90;
+  opacity: .08;
+  mix-blend-mode: soft-light;
+}
+
+body[data-page="ratings"] .ambient-light,
+body[data-page="analytics"] .ambient-light,
+body:is([data-page="preferences"], [data-page="playlist"]) .ambient-light {
+  z-index: 1;
+  background:
+    radial-gradient(540px circle at var(--pointer-x, 50%) var(--pointer-y, 30%), rgba(165, 207, 235, .06), transparent 65%),
+    radial-gradient(330px circle at var(--pointer-x, 50%) var(--pointer-y, 30%), rgba(216, 199, 170, .024), transparent 72%);
+}
+
+body[data-page="ratings"] .immersive-atmosphere {
+  background:
+    radial-gradient(ellipse at 84% 7%, rgba(204, 143, 116, .24), transparent 35%),
+    radial-gradient(ellipse at 15% 18%, rgba(126, 102, 188, .2), transparent 34%),
+    radial-gradient(ellipse at 76% 55%, rgba(76, 148, 172, .16), transparent 39%),
+    radial-gradient(ellipse at 8% 92%, rgba(88, 101, 184, .2), transparent 40%),
+    linear-gradient(138deg, #080813 0%, #11142b 46%, #0a1020 100%);
+}
+
+body[data-page="ratings"] .scroll-progress,
+body[data-page="analytics"] .scroll-progress,
+body:is([data-page="preferences"], [data-page="playlist"]) .scroll-progress {
+  height: 1px;
+}
+
+body[data-page="ratings"] .scroll-progress i,
+body[data-page="analytics"] .scroll-progress i,
+body:is([data-page="preferences"], [data-page="playlist"]) .scroll-progress i {
+  background: linear-gradient(90deg, #7d9eae, #d5c29e, #b2e0e4);
+}
+
+body[data-page="ratings"] .app-shell,
+body[data-page="analytics"] .app-shell,
+body:is([data-page="preferences"], [data-page="playlist"]) .app-shell {
+  z-index: 2;
+  display: block;
+}
+
+body[data-page="ratings"] .workspace,
+body[data-page="analytics"] .workspace,
+body:is([data-page="preferences"], [data-page="playlist"]) .workspace {
+  min-width: 0;
+}
+
+body[data-page="ratings"] .main-content,
+body[data-page="analytics"] .main-content,
+body:is([data-page="preferences"], [data-page="playlist"]) .main-content {
+  width: min(100%, 1800px);
+  padding: 126px clamp(24px, 3.2vw, 58px) 128px;
+}
+
+body[data-page="ratings"] .sidebar,
+body[data-page="analytics"] .sidebar,
+body:is([data-page="preferences"], [data-page="playlist"]) .sidebar {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+body[data-page="ratings"] .sidebar::after,
+body[data-page="analytics"] .sidebar::after,
+body:is([data-page="preferences"], [data-page="playlist"]) .sidebar::after,
+body[data-page="ratings"] .nav-label,
+body[data-page="analytics"] .nav-label,
+body:is([data-page="preferences"], [data-page="playlist"]) .nav-label,
+body[data-page="ratings"] .sidebar-note,
+body[data-page="analytics"] .sidebar-note,
+body:is([data-page="preferences"], [data-page="playlist"]) .sidebar-note {
+  display: none;
+}
+
+body[data-page="ratings"] .navigation,
+body[data-page="analytics"] .navigation,
+body:is([data-page="preferences"], [data-page="playlist"]) .navigation {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  width: max-content;
+  margin: 0;
+  padding: 7px;
+  border: 1px solid rgba(203, 224, 242, .15);
+  border-radius: 28px;
+  background: linear-gradient(120deg, rgba(25, 33, 52, .78), rgba(9, 13, 25, .78));
+  box-shadow: 0 20px 65px rgba(0, 0, 0, .5), inset 0 1px rgba(255, 255, 255, .06);
+  backdrop-filter: blur(24px) saturate(130%);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+body[data-page="ratings"] .navigation::before,
+body[data-page="analytics"] .navigation::before,
+body:is([data-page="preferences"], [data-page="playlist"]) .navigation::before {
+  content: "";
+  position: absolute;
+  right: 22px;
+  bottom: -7px;
+  left: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(172, 213, 235, .38), transparent);
+  filter: blur(2px);
+}
+
+body[data-page="ratings"] .navigation a,
+body[data-page="analytics"] .navigation a,
+body:is([data-page="preferences"], [data-page="playlist"]) .navigation a {
+  position: relative;
+  flex-direction: row;
+  gap: 8px;
+  min-width: 112px;
+  min-height: 46px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 19px;
+  color: #8d98ad;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .06em;
+  transform: translate(var(--dock-x, 0), var(--dock-y, 0));
+  transition: color 250ms, border-color 250ms, background 250ms, box-shadow 250ms, transform 250ms var(--ease);
+}
+
+body[data-page="ratings"] .navigation a svg,
+body[data-page="analytics"] .navigation a svg,
+body:is([data-page="preferences"], [data-page="playlist"]) .navigation a svg {
+  width: 17px;
+  height: 17px;
+}
+
+body[data-page="ratings"] .navigation a:hover,
+body[data-page="analytics"] .navigation a:hover,
+body:is([data-page="preferences"], [data-page="playlist"]) .navigation a:hover {
+  color: #e8edf5;
+  background: rgba(255, 255, 255, .04);
+}
+
+body[data-page="ratings"] .navigation a[aria-current="page"],
+body[data-page="analytics"] .navigation a[aria-current="page"],
+body:is([data-page="preferences"], [data-page="playlist"]) .navigation a[aria-current="page"] {
+  border-color: rgba(185, 211, 238, .19);
+  color: #e1eef7;
+  background: linear-gradient(135deg, rgba(125, 168, 212, .19), rgba(255, 255, 255, .045));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .075), 0 0 26px rgba(99, 143, 194, .08);
+}
+
+body[data-page="ratings"] .navigation a[aria-current="page"]::before,
+body[data-page="analytics"] .navigation a[aria-current="page"]::before,
+body:is([data-page="preferences"], [data-page="playlist"]) .navigation a[aria-current="page"]::before {
+  top: auto;
+  bottom: 4px;
+  left: 50%;
+  width: 18px;
+  height: 1px;
+  background: #b8e0ea;
+  box-shadow: 0 0 8px #8fc6db;
+  transform: translateX(-50%);
+}
+
+body[data-page="ratings"] .sidebar-bottom,
+body[data-page="analytics"] .sidebar-bottom,
+body:is([data-page="preferences"], [data-page="playlist"]) .sidebar-bottom {
+  position: absolute;
+  right: clamp(24px, 3.2vw, 58px);
+  bottom: 25px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+}
+
+body[data-page="ratings"] .account-card,
+body[data-page="analytics"] .account-card,
+body:is([data-page="preferences"], [data-page="playlist"]) .account-card {
+  gap: 10px;
+  min-height: 54px;
+  padding: 5px 12px 5px 5px;
+  border: 1px solid rgba(201, 217, 240, .15);
+  border-radius: 28px;
+  color: #ced7e6;
+  background: rgba(11, 17, 32, .68);
+  backdrop-filter: blur(20px);
+}
+
+body[data-page="ratings"] .account-text,
+body[data-page="analytics"] .account-text,
+body:is([data-page="preferences"], [data-page="playlist"]) .account-text {
+  display: grid;
+}
+
+body[data-page="ratings"] .account-card > svg,
+body[data-page="analytics"] .account-card > svg,
+body:is([data-page="preferences"], [data-page="playlist"]) .account-card > svg {
+  display: none;
+}
+
+body[data-page="ratings"] .avatar,
+body[data-page="analytics"] .avatar,
+body:is([data-page="preferences"], [data-page="playlist"]) .avatar {
+  flex-basis: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #d8e8f1;
+  background: linear-gradient(145deg, #34415b, #1a2238);
+}
+
+body[data-page="ratings"] .topbar,
+body[data-page="analytics"] .topbar,
+body:is([data-page="preferences"], [data-page="playlist"]) .topbar {
+  position: absolute;
+  z-index: 60;
+  top: 24px;
+  right: clamp(24px, 3.2vw, 58px);
+  left: 190px;
+  justify-content: flex-end;
+  gap: 12px;
+  width: auto;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+body[data-page="ratings"] .topbar.is-scrolled,
+body[data-page="analytics"] .topbar.is-scrolled,
+body:is([data-page="preferences"], [data-page="playlist"]) .topbar.is-scrolled {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body[data-page="ratings"] .search-form,
+body[data-page="analytics"] .search-form,
+body:is([data-page="preferences"], [data-page="playlist"]) .search-form {
+  width: min(365px, 44vw);
+  min-height: 46px;
+  margin-left: auto;
+  border: 1px solid rgba(198, 215, 240, .15);
+  border-radius: 24px;
+  color: #b5c0d2;
+  background: rgba(11, 16, 30, .54);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .035);
+  backdrop-filter: blur(20px);
+}
+
+body[data-page="ratings"] .search-form:focus-within,
+body[data-page="analytics"] .search-form:focus-within,
+body:is([data-page="preferences"], [data-page="playlist"]) .search-form:focus-within {
+  border-color: rgba(169, 207, 237, .42);
+  background: rgba(15, 23, 42, .84);
+  box-shadow: 0 0 0 3px rgba(147, 191, 228, .06), 0 12px 35px rgba(0, 0, 0, .2);
+}
+
+body[data-page="ratings"] .search-form input,
+body[data-page="analytics"] .search-form input,
+body:is([data-page="preferences"], [data-page="playlist"]) .search-form input {
+  color: #e6edf5;
+  font-size: 12px;
+}
+
+body[data-page="ratings"] .search-form input::placeholder,
+body[data-page="analytics"] .search-form input::placeholder,
+body:is([data-page="preferences"], [data-page="playlist"]) .search-form input::placeholder {
+  color: #778398;
+}
+
+body[data-page="ratings"] .search-shortcut,
+body[data-page="analytics"] .search-shortcut,
+body:is([data-page="preferences"], [data-page="playlist"]) .search-shortcut {
+  border-color: rgba(255, 255, 255, .1);
+  color: #7f8da3;
+  background: rgba(255, 255, 255, .03);
+}
+
+body[data-page="ratings"] .topbar-actions .button,
+body[data-page="analytics"] .topbar-actions .button,
+body:is([data-page="preferences"], [data-page="playlist"]) .topbar-actions .button,
+body[data-page="ratings"] .icon-button,
+body[data-page="analytics"] .icon-button,
+body:is([data-page="preferences"], [data-page="playlist"]) .icon-button {
+  border-color: rgba(199, 216, 240, .16);
+  color: #c8d3e4;
+  background: rgba(11, 17, 31, .62);
+  backdrop-filter: blur(15px);
+}
+
+body[data-page="ratings"] .dataset-label,
+body[data-page="analytics"] .dataset-label,
+body:is([data-page="preferences"], [data-page="playlist"]) .dataset-label {
+  border-color: rgba(191, 211, 237, .15);
+  color: #98a5bb;
+  background: rgba(11, 17, 31, .58);
+}
+
+body[data-page="ratings"] .site-footer,
+body[data-page="analytics"] .site-footer,
+body:is([data-page="preferences"], [data-page="playlist"]) .site-footer {
+  margin-top: 95px;
+  padding-top: 25px;
+  border-top-color: rgba(195, 211, 237, .09);
+  color: #5f6d83;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+body[data-page="ratings"] .page-heading,
+body[data-page="analytics"] .page-heading,
+body:is([data-page="preferences"], [data-page="playlist"]) .page-heading {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+  min-height: 345px;
+  margin: 0;
+  padding: 52px clamp(10px, 3vw, 48px) 46px;
+  overflow: visible;
+  border-bottom: 1px solid rgba(196, 213, 239, .1);
+}
+
+body[data-page="ratings"] .page-heading > div,
+body[data-page="analytics"] .page-heading > div,
+body:is([data-page="preferences"], [data-page="playlist"]) .page-heading > div {
+  max-width: 850px;
+}
+
+body[data-page="ratings"] .section-kicker,
+body[data-page="analytics"] .section-kicker,
+body:is([data-page="preferences"], [data-page="playlist"]) .section-kicker {
+  display: block;
+  margin-bottom: 16px;
+  color: #8293aa;
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: .23em;
+}
+
+body[data-page="ratings"] .page-heading h1,
+body[data-page="analytics"] .page-heading h1,
+body:is([data-page="preferences"], [data-page="playlist"]) .page-heading h1 {
+  margin: 0 0 24px;
+  color: #e8edf3;
+  font-family: var(--serif);
+  font-size: clamp(68px, 7.3vw, 116px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.065em;
+  text-shadow: 0 10px 45px rgba(0, 0, 0, .25);
+}
+
+body[data-page="ratings"] .page-heading p,
+body[data-page="analytics"] .page-heading p,
+body:is([data-page="preferences"], [data-page="playlist"]) .page-heading p {
+  max-width: 620px;
+  color: #8d99ad;
+  font-size: 13px;
+  line-height: 1.9;
+  letter-spacing: .055em;
+}
+
+body[data-page="ratings"] .page-heading::after,
+body[data-page="analytics"] .page-heading::after,
+body:is([data-page="preferences"], [data-page="playlist"]) .page-heading::after {
+  z-index: -1;
+  right: 2%;
+  bottom: 16px;
+  color: transparent;
+  font-family: Georgia, serif;
+  font-size: clamp(85px, 12vw, 185px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -.045em;
+  -webkit-text-stroke-color: rgba(175, 204, 228, .055);
+  pointer-events: none;
+}
+
+body[data-page="ratings"] .page-heading > .button,
+body:is([data-page="preferences"], [data-page="playlist"]) .page-heading > .button {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  min-height: 46px;
+  margin-bottom: 6px;
+  padding-inline: 20px;
+  border: 1px solid rgba(188, 213, 238, .2);
+  border-radius: 24px;
+  color: #c6d9e7;
+  background: rgba(17, 25, 43, .62);
+  box-shadow: inset 0 1px rgba(255, 255, 255, .05);
+  backdrop-filter: blur(16px);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+
+body[data-page="ratings"] .page-heading > .button:hover,
+body:is([data-page="preferences"], [data-page="playlist"]) .page-heading > .button:hover {
+  border-color: rgba(178, 215, 239, .4);
+  color: #e4f0f7;
+  background: rgba(31, 44, 68, .78);
+}
+
+body[data-page="ratings"] .ratings-heading h1 {
+  width: fit-content;
+  color: #f1e8e2;
+  background: linear-gradient(112deg, #f4e8d7 4%, #efc4b2 40%, #d8cbe6 68%, #b3e1df 96%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 12px 34px rgba(0, 0, 0, .28));
+}
+
+body[data-page="ratings"] .ratings-heading::after {
+  -webkit-text-stroke-color: rgba(226, 185, 161, .075);
+}
+
+body[data-page="ratings"] .ratings-heading .section-kicker {
+  color: #c7a88f;
+}
+
+body[data-page="ratings"] .ratings-heading p {
+  color: #ada8c0;
+}
+
+body[data-page="ratings"] .button-primary,
+body:is([data-page="preferences"], [data-page="playlist"]) .button-primary {
+  border: 1px solid rgba(211, 234, 242, .35);
+  color: #141a24;
+  background: linear-gradient(115deg, #d9d6d4, #b8cedb 52%, #a7d8d8);
+  box-shadow: 0 12px 38px rgba(84, 126, 174, .15), inset 0 1px rgba(255, 255, 255, .65);
+}
+
+body[data-page="ratings"] .button-primary:hover,
+body:is([data-page="preferences"], [data-page="playlist"]) .button-primary:hover {
+  color: #101621;
+  background: linear-gradient(115deg, #e6e1dd, #c8dce7, #b5e3e2);
+}
+
+body[data-page="ratings"] .button-secondary,
+body[data-page="analytics"] .button-secondary {
+  border-color: rgba(194, 211, 237, .16);
+  color: #b8c9dc;
+  background: rgba(17, 25, 43, .68);
+}
+
+body[data-page="ratings"] .section-meta,
+body[data-page="analytics"] .section-meta,
+body:is([data-page="preferences"], [data-page="playlist"]) .section-meta {
+  color: #7f8ca2;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1.8;
+  letter-spacing: .05em;
+}
+
+body[data-page="analytics"] .section-meta {
+  margin-top: 16px;
+}
+
+body[data-page="analytics"] .notice,
+body:is([data-page="preferences"], [data-page="playlist"]) .notice {
+  border-color: rgba(194, 212, 238, .13);
+  color: #9aa8be;
+  background: rgba(13, 19, 35, .64);
+}
+
+body[data-page="analytics"] .notice .inline-link {
+  color: #b8d5e4;
+}
+
+body[data-page="ratings"] .rating-list {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 22px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  perspective: 1400px;
+}
+
+body[data-page="ratings"] .rating-card.rating-5 {
+  --tone: 228, 188, 132;
+  --tone-deep: 190, 127, 106;
+}
+
+body[data-page="ratings"] .rating-card.rating-4 {
+  --tone: 131, 209, 204;
+  --tone-deep: 84, 141, 184;
+}
+
+body[data-page="ratings"] .rating-card.rating-3 {
+  --tone: 167, 162, 226;
+  --tone-deep: 104, 119, 190;
+}
+
+body[data-page="ratings"] .rating-card.rating-2 {
+  --tone: 221, 153, 171;
+  --tone-deep: 155, 109, 169;
+}
+
+body[data-page="ratings"] .rating-card.rating-1 {
+  --tone: 211, 142, 130;
+  --tone-deep: 146, 108, 161;
+}
+
+body[data-page="ratings"] .rating-list li {
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  grid-column: span 4;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 15px;
+  min-width: 0;
+  padding: 13px 13px 18px;
+  overflow: hidden;
+  border: 1px solid rgba(214, 208, 235, .14);
+  border-top-color: rgba(var(--tone, 228, 188, 132), .34);
+  border-radius: 3px 30px 3px 3px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(var(--tone, 228, 188, 132), .17), transparent 46%),
+    radial-gradient(ellipse at 0% 100%, rgba(var(--tone-deep, 190, 127, 106), .11), transparent 54%),
+    linear-gradient(145deg, rgba(25, 29, 53, .82), rgba(9, 12, 27, .88));
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .2), 0 0 42px rgba(var(--tone, 228, 188, 132), .035), inset 0 1px rgba(255, 255, 255, .04);
+  backdrop-filter: blur(18px);
+  transition: transform 350ms var(--ease), border-color 300ms, background 300ms, box-shadow 350ms;
+}
+
+body[data-page="ratings"] .rating-list li::before {
+  content: "";
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  left: 0;
+  width: 46%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(var(--tone, 228, 188, 132), .85), rgba(var(--tone-deep, 190, 127, 106), .2), transparent);
+  pointer-events: none;
+}
+
+body[data-page="ratings"] .rating-list li:nth-child(1),
+body[data-page="ratings"] .rating-list li:nth-child(2) {
+  grid-column: span 6;
+}
+
+body[data-page="ratings"] .rating-list li:nth-child(even) {
+  border-radius: 30px 3px 3px 3px;
+}
+
+body[data-page="ratings"] .rating-list li::after {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  background: radial-gradient(360px circle at var(--shine-x, 50%) var(--shine-y, 50%), rgba(var(--tone, 196, 224, 245), .2), transparent 62%);
+  opacity: 0;
+  transition: opacity 300ms;
+  pointer-events: none;
+}
+
+body[data-page="ratings"] .rating-list li:hover {
+  border-color: rgba(var(--tone, 175, 211, 235), .46);
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(var(--tone, 228, 188, 132), .23), transparent 48%),
+    radial-gradient(ellipse at 0% 100%, rgba(var(--tone-deep, 190, 127, 106), .15), transparent 56%),
+    linear-gradient(145deg, rgba(31, 36, 65, .88), rgba(11, 14, 31, .92));
+  box-shadow: 0 28px 70px rgba(0, 0, 0, .38), 0 0 58px rgba(var(--tone, 96, 140, 191), .12);
+  transform: translateY(-5px);
+}
+
+body[data-page="ratings"] .rating-list li:hover::after {
+  opacity: 1;
+}
+
+body[data-page="ratings"] .rating-item-link {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  gap: 15px;
+}
+
+body[data-page="ratings"] .rating-list .cover-small {
+  flex: 0 0 68px;
+  width: 68px;
+  border-radius: 3px 15px 3px 3px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .25), 0 0 28px rgba(var(--tone, 228, 188, 132), .17);
+  filter: saturate(.78) contrast(1.04) brightness(.92);
+  transition: transform 350ms var(--ease), filter 350ms, box-shadow 350ms;
+}
+
+body[data-page="ratings"] .rating-list li:nth-child(-n + 2) .cover-small {
+  flex-basis: 80px;
+  width: 80px;
+  border-radius: 3px 10px 3px 3px;
+}
+
+body[data-page="ratings"] .rating-item-link > span:last-child {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+
+body[data-page="ratings"] .rating-item-link strong {
+  color: #dce4ef;
+  font-family: var(--serif);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="ratings"] .rating-list li:nth-child(-n + 2) .rating-item-link strong {
+  font-size: clamp(20px, 1.8vw, 26px);
+}
+
+body[data-page="ratings"] .rating-list li:hover .cover-small {
+  box-shadow: 0 15px 32px rgba(0, 0, 0, .28), 0 0 34px rgba(var(--tone, 228, 188, 132), .26);
+  filter: saturate(.95) contrast(1.04) brightness(.98);
+  transform: rotate(-2deg) scale(1.025);
+}
+
+body[data-page="ratings"] .rating-item-link:hover strong {
+  color: rgb(var(--tone, 191, 225, 234));
+}
+
+body[data-page="ratings"] .rating-item-link small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #85839e;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+
+body[data-page="ratings"] .rating-item-link small em {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 2px 9px;
+  border: 1px solid rgba(var(--tone, 228, 188, 132), .3);
+  border-radius: 12px;
+  color: rgb(var(--tone, 228, 188, 132));
+  background: linear-gradient(110deg, rgba(var(--tone, 228, 188, 132), .12), rgba(var(--tone-deep, 190, 127, 106), .05));
+  font-family: var(--serif);
+  font-size: 10px;
+  font-style: normal;
+  letter-spacing: .06em;
+}
+
+body[data-page="ratings"] .rating-form {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 9px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(var(--tone, 198, 216, 241), .15);
+}
+
+body[data-page="ratings"] .stars {
+  gap: 1px;
+}
+
+body[data-page="ratings"] .star-option {
+  display: grid;
+  width: 34px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  color: #59677f;
+  font-size: 20px;
+  transition: color 220ms, background 220ms, transform 220ms;
+}
+
+body[data-page="ratings"] .star-option:hover {
+  color: #c5ad8b;
+  background: rgba(216, 187, 142, .06);
+}
+
+body[data-page="ratings"] .star-option:has(input:checked),
+body[data-page="ratings"] .star-option:has(~ .star-option input:checked) {
+  color: #d9bb8e;
+  text-shadow: 0 0 14px rgba(217, 187, 142, .28);
+}
+
+body[data-page="ratings"] .stars:has(.is-preview) .star-option {
+  color: #d9bb8e;
+}
+
+body[data-page="ratings"] .stars .star-option.is-preview ~ .star-option {
+  color: #59677f;
+}
+
+body[data-page="ratings"] .star-option.is-preview {
+  background: rgba(216, 187, 142, .09);
+}
+
+body[data-page="ratings"] .star-option:has(input:focus-visible) {
+  outline: 2px solid rgba(var(--tone, 172, 215, 235), .76);
+  outline-offset: 2px;
+}
+
+body[data-page="ratings"] .rating-form .button {
+  min-height: 34px;
+  padding: 7px 13px;
+  border-color: rgba(var(--tone, 185, 211, 238), .28);
+  border-radius: 18px;
+  color: rgb(var(--tone, 185, 206, 224));
+  background: rgba(var(--tone, 126, 163, 203), .09);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .05em;
+}
+
+body[data-page="ratings"] .rating-form .button:hover {
+  border-color: rgba(var(--tone, 181, 217, 239), .52);
+  color: #f5f0f6;
+  background: rgba(var(--tone, 126, 163, 203), .2);
+}
+
+body[data-page="ratings"] .rating-form .button.is-loading::after {
+  width: 11px;
+  height: 11px;
+}
+
+body[data-page="ratings"] .form-status {
+  color: #a29eb8;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .04em;
+}
+
+body[data-page="ratings"] .refresh-link {
+  color: #e3bea6;
+  font-size: 10px;
+}
+
+body[data-page="ratings"] .rating-form .form-status:empty {
+  display: none;
+}
+
+body[data-page="ratings"] .pagination,
+body[data-page="analytics"] .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 38px;
+  color: #7e8ca3;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+body[data-page="ratings"] .empty-state,
+body[data-page="analytics"] .empty-state {
+  border: 1px solid rgba(194, 212, 238, .13);
+  border-radius: 3px 34px 3px 3px;
+  color: #a9b6c9;
+  background: linear-gradient(145deg, rgba(25, 33, 54, .68), rgba(9, 14, 27, .76));
+}
+
+body[data-page="ratings"] .empty-state {
+  border-color: rgba(226, 188, 168, .16);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(217, 151, 130, .15), transparent 52%),
+    radial-gradient(ellipse at 12% 100%, rgba(93, 110, 187, .14), transparent 48%),
+    linear-gradient(145deg, rgba(25, 29, 53, .74), rgba(9, 12, 27, .8));
+}
+
+body[data-page="ratings"] .empty-state .empty-icon {
+  border: 1px solid rgba(232, 190, 158, .26);
+  color: #e9c29c;
+  background: linear-gradient(145deg, rgba(219, 157, 127, .14), rgba(122, 135, 194, .08));
+  box-shadow: 0 0 30px rgba(218, 153, 127, .1);
+}
+
+body[data-page="analytics"] .dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 26px;
+}
+
+body[data-page="analytics"] .dashboard-stats > div {
+  isolation: isolate;
+  position: relative;
+  grid-column: span 4;
+  min-width: 0;
+  min-height: 142px;
+  padding: 28px 24px 26px 100px;
+  overflow: hidden;
+  border: 1px solid rgba(194, 212, 238, .13);
+  border-radius: 3px 30px 3px 3px;
+  background: linear-gradient(145deg, rgba(25, 33, 54, .72), rgba(9, 14, 27, .78));
+  box-shadow: 0 20px 55px rgba(0, 0, 0, .18), inset 0 1px rgba(255, 255, 255, .035);
+  backdrop-filter: blur(18px);
+  transition: border-color 300ms, transform 300ms var(--ease), box-shadow 300ms;
+}
+
+body[data-page="analytics"] .dashboard-stats > div:nth-child(1) {
+  grid-column: span 5;
+  border-radius: 3px 34px 3px 3px;
+}
+
+body[data-page="analytics"] .dashboard-stats > div:nth-child(2) {
+  grid-column: span 4;
+  border-radius: 30px 3px 3px 3px;
+}
+
+body[data-page="analytics"] .dashboard-stats > div:nth-child(3) {
+  grid-column: span 3;
+  border-radius: 3px 3px 30px 3px;
+}
+
+body[data-page="analytics"] .dashboard-stats > div::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -45px;
+  right: -38px;
+  width: 150px;
+  height: 150px;
+  border: 1px solid rgba(168, 203, 230, .08);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(143, 183, 219, .022), 0 0 0 46px rgba(143, 183, 219, .015);
+}
+
+body[data-page="analytics"] .dashboard-stats > div:hover {
+  border-color: rgba(175, 211, 235, .3);
+  box-shadow: 0 26px 65px rgba(0, 0, 0, .34), 0 0 50px rgba(96, 140, 191, .055);
+  transform: translateY(-4px);
+}
+
+body[data-page="analytics"] .stat-icon {
+  position: absolute;
+  top: 30px;
+  left: 28px;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgba(176, 208, 232, .17);
+  border-radius: 50%;
+  color: #b6d6e4;
+  background: radial-gradient(circle at 35% 28%, rgba(166, 207, 232, .16), rgba(110, 146, 184, .05));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .06);
+}
+
+body[data-page="analytics"] .dashboard-stats > div:nth-child(2) .stat-icon {
+  border-color: rgba(164, 221, 213, .17);
+  color: #a8ddd6;
+  background: radial-gradient(circle at 35% 28%, rgba(141, 208, 197, .15), rgba(94, 147, 145, .04));
+}
+
+body[data-page="analytics"] .dashboard-stats > div:nth-child(3) .stat-icon {
+  border-color: rgba(216, 193, 156, .2);
+  color: #d8be96;
+  background: radial-gradient(circle at 35% 28%, rgba(216, 193, 156, .15), rgba(155, 130, 97, .04));
+}
+
+body[data-page="analytics"] .dashboard-stats dt {
+  color: #8493ab;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+body[data-page="analytics"] .dashboard-stats dd {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+body[data-page="analytics"] .dashboard-stats dd strong {
+  color: #e7edf5;
+  font-family: Georgia, "Times New Roman", var(--serif);
+  font-size: clamp(38px, 3.5vw, 52px);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -.035em;
+}
+
+body[data-page="analytics"] .dashboard-stats dd span {
+  color: #7c8ba3;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: .08em;
+}
+
+body[data-page="analytics"] .dataset-source {
+  margin: 16px 0 8px;
+}
+
+body[data-page="analytics"] .chart-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 28px;
+}
+
+body[data-page="analytics"] .chart-panel {
+  isolation: isolate;
+  position: relative;
+  grid-column: span 6;
+  min-width: 0;
+  padding: 24px 24px 15px;
+  overflow: hidden;
+  border: 1px solid rgba(194, 212, 238, .13);
+  border-radius: 3px 34px 3px 3px;
+  background: linear-gradient(145deg, rgba(25, 33, 54, .72), rgba(9, 14, 27, .8));
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .19), inset 0 1px rgba(255, 255, 255, .035);
+  backdrop-filter: blur(18px);
+}
+
+body[data-page="analytics"] .chart-panel:nth-child(3) {
+  grid-column: span 7;
+  border-radius: 30px 3px 3px 3px;
+}
+
+body[data-page="analytics"] .chart-panel:nth-child(4) {
+  grid-column: span 5;
+  border-radius: 3px 3px 34px 3px;
+}
+
+body[data-page="analytics"] .chart-panel:nth-child(5) {
+  grid-column: span 12;
+  border-radius: 3px 34px 3px 3px;
+}
+
+body[data-page="analytics"] .chart-panel::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -90px;
+  right: -70px;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(104, 154, 196, .07), transparent 68%);
+  pointer-events: none;
+}
+
+body[data-page="analytics"] .chart-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid rgba(196, 214, 240, .08);
+}
+
+body[data-page="analytics"] .chart-title h2 {
+  color: #dde6f0;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: .025em;
+}
+
+body[data-page="analytics"] .chart-title span {
+  color: #71819a;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+
+body[data-page="analytics"] .chart-view {
+  width: 100%;
+  height: 286px;
+  margin-top: 13px;
+}
+
+body[data-page="analytics"] .chart-panel:nth-child(5) .chart-view {
+  height: 330px;
+}
+
+body[data-page="analytics"] .chart-panel > .form-status {
+  margin-top: 10px;
+  color: #8297af;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .04em;
+}
+
+body[data-page="analytics"] .chart-empty {
+  color: #7d8da4;
+  font-size: 12px;
+}
+
+body[data-page="analytics"] .chart-details {
+  margin-top: 7px;
+  border-top: 1px solid rgba(196, 214, 240, .08);
+}
+
+body[data-page="analytics"] .chart-details summary,
+body:is([data-page="preferences"], [data-page="playlist"]) .chart-details summary {
+  min-height: 43px;
+  padding: 12px 0 8px;
+  color: #92acc2;
+  font-size: 10px;
+  letter-spacing: .07em;
+}
+
+body[data-page="analytics"] .chart-details[open] summary {
+  color: #bcd9e6;
+}
+
+body[data-page="analytics"] .data-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #aab8cb;
+  font-size: 11px;
+}
+
+body[data-page="analytics"] .data-table th,
+body[data-page="analytics"] .data-table td {
+  padding: 9px 8px;
+  border-bottom: 1px solid rgba(194, 211, 237, .09);
+  text-align: left;
+}
+
+body[data-page="analytics"] .data-table th {
+  color: #8191a8;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="analytics"] .data-table td {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="analytics"] .data-table tbody tr:hover {
+  background: rgba(133, 171, 207, .045);
+}
+
+body[data-page="analytics"] .detail-section {
+  margin-top: 56px;
+  padding-top: 36px;
+  border-top: 1px solid rgba(195, 213, 239, .1);
+}
+
+body[data-page="analytics"] .detail-section > h2,
+body[data-page="analytics"] .detail-section .section-header h2 {
+  margin-bottom: 11px;
+  color: #dfe7f0;
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.5vw, 36px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+
+body[data-page="analytics"] .detail-section .section-header {
+  margin-bottom: 18px;
+  border: 0;
+}
+
+body[data-page="analytics"] .sample-heading {
+  margin: 30px 0 13px;
+  color: #b9cadd;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+body[data-page="analytics"] .filter-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+body[data-page="analytics"] .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: 1px solid rgba(194, 212, 238, .12);
+  border-radius: 22px;
+  color: #8796ae;
+  background: linear-gradient(120deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .025);
+  backdrop-filter: blur(15px);
+  font-size: 10px;
+  transition: color 220ms, border-color 220ms, background 220ms;
+}
+
+body[data-page="analytics"] .chip:hover {
+  border-color: rgba(168, 204, 234, .3);
+  color: #d5dfed;
+  background: rgba(124, 163, 203, .09);
+}
+
+body[data-page="analytics"] .comment-terms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+body[data-page="analytics"] .comment-terms div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 13px;
+  border: 1px solid rgba(193, 212, 238, .12);
+  border-radius: 3px 16px 3px 3px;
+  color: #bac9dc;
+  background: linear-gradient(145deg, rgba(25, 33, 54, .64), rgba(9, 14, 27, .68));
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .13);
+  font-size: 12px;
+}
+
+body[data-page="analytics"] .comment-terms dd {
+  color: #7c8da7;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="analytics"] .experiment-details {
+  padding: 14px 20px 18px;
+  border: 1px solid rgba(194, 212, 238, .12);
+  border-radius: 3px 28px 3px 3px;
+  background: linear-gradient(145deg, rgba(25, 33, 54, .64), rgba(9, 14, 27, .72));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .16);
+}
+
+body[data-page="analytics"] .experiment-details p {
+  max-width: 105ch;
+  color: #8897ad;
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+body[data-page="analytics"] .table-scroll {
+  margin-top: 14px;
+  overflow-x: auto;
+  border: 1px solid rgba(194, 212, 238, .08);
+  border-radius: 3px 16px 3px 3px;
+}
+
+body[data-page="analytics"] .table-scroll table {
+  min-width: 640px;
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .profile-panel {
+  max-width: 940px;
+  margin-top: 34px;
+  padding: clamp(26px, 3.2vw, 44px);
+  border: 1px solid rgba(194, 212, 238, .13);
+  border-radius: 3px 36px 3px 3px;
+  background: linear-gradient(145deg, rgba(25, 33, 54, .7), rgba(9, 14, 27, .78));
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .24), inset 0 1px rgba(255, 255, 255, .04);
+  backdrop-filter: blur(18px);
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .form-field label,
+body:is([data-page="preferences"], [data-page="playlist"]) .preference-group legend {
+  color: #d4deeb;
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: .03em;
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .form-field input {
+  min-height: 48px;
+  border: 1px solid rgba(194, 212, 238, .16);
+  border-radius: 3px 16px 3px 3px;
+  color: #e5edf6;
+  background: rgba(8, 13, 26, .68);
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .form-field input:focus {
+  border-color: rgba(169, 207, 237, .46);
+  background: rgba(12, 20, 38, .9);
+  box-shadow: 0 0 0 3px rgba(147, 191, 228, .07);
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .field-help,
+body:is([data-page="preferences"], [data-page="playlist"]) .field-error {
+  color: #8292a9;
+  font-size: 11px;
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .field-error {
+  color: #e1a3ab;
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .preference-group + .preference-group {
+  border-top-color: rgba(194, 212, 238, .09);
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .preference-choices {
+  gap: 8px;
+  margin-top: 13px;
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .choice-chip > span {
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid rgba(194, 212, 238, .12);
+  border-radius: 22px;
+  color: #8796ae;
+  background: linear-gradient(120deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015));
+  box-shadow: inset 0 1px rgba(255, 255, 255, .025);
+  font-size: 11px;
+  transition: color 220ms, border-color 220ms, background 220ms;
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .choice-chip:hover > span {
+  border-color: rgba(168, 204, 234, .3);
+  color: #d5dfed;
+  background: rgba(124, 163, 203, .09);
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .choice-chip:has(input:checked) > span {
+  border-color: rgba(181, 215, 236, .26);
+  color: #d9e9f0;
+  background: linear-gradient(110deg, rgba(132, 177, 214, .18), rgba(196, 180, 155, .055));
+  box-shadow: 0 0 24px rgba(105, 151, 194, .07), inset 0 1px rgba(255, 255, 255, .07);
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .form-actions {
+  padding-top: 16px;
+  border-top: 1px solid rgba(194, 212, 238, .09);
+}
+
+body:is([data-page="preferences"], [data-page="playlist"]) .inline-link {
+  color: #9fc8d9;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .05em;
+}
+
+@media (max-width: 1180px) {
+  body[data-page="ratings"] .navigation a,
+  body[data-page="analytics"] .navigation a,
+  body:is([data-page="preferences"], [data-page="playlist"]) .navigation a {
+    min-width: 98px;
+    padding-inline: 12px;
+  }
+  body[data-page="ratings"] .account-text,
+  body[data-page="analytics"] .account-text,
+  body:is([data-page="preferences"], [data-page="playlist"]) .account-text {
+    display: none;
+  }
+  body[data-page="ratings"] .account-card,
+  body[data-page="analytics"] .account-card,
+  body:is([data-page="preferences"], [data-page="playlist"]) .account-card {
+    padding: 5px;
+  }
+  body[data-page="ratings"] .rating-list li {
+    grid-column: span 6;
+  }
+  body[data-page="analytics"] .dashboard-stats > div,
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(1),
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(2),
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(3) {
+    grid-column: span 4;
+  }
+}
+
+@media (max-width: 900px) {
+  body[data-page="ratings"] .main-content,
+  body[data-page="analytics"] .main-content,
+  body:is([data-page="preferences"], [data-page="playlist"]) .main-content {
+    padding-inline: 22px;
+  }
+  body[data-page="ratings"] .topbar,
+  body[data-page="analytics"] .topbar,
+  body:is([data-page="preferences"], [data-page="playlist"]) .topbar {
+    right: 22px;
+    left: 170px;
+  }
+  body[data-page="ratings"] .page-heading,
+  body[data-page="analytics"] .page-heading,
+  body:is([data-page="preferences"], [data-page="playlist"]) .page-heading {
+    min-height: 310px;
+    padding-inline: 12px;
+  }
+  body[data-page="ratings"] .page-heading h1,
+  body[data-page="analytics"] .page-heading h1,
+  body:is([data-page="preferences"], [data-page="playlist"]) .page-heading h1 {
+    font-size: clamp(60px, 10vw, 84px);
+  }
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(1),
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(2) {
+    grid-column: span 6;
+  }
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(3) {
+    grid-column: span 12;
+  }
+  body[data-page="analytics"] .chart-panel,
+  body[data-page="analytics"] .chart-panel:nth-child(3),
+  body[data-page="analytics"] .chart-panel:nth-child(4) {
+    grid-column: span 6;
+  }
+  body[data-page="analytics"] .chart-panel:nth-child(5) {
+    grid-column: span 12;
+  }
+  body[data-page="analytics"] .chart-panel {
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 700px) {
+  body[data-page="analytics"] .chart-panel,
+  body[data-page="analytics"] .chart-panel:nth-child(3),
+  body[data-page="analytics"] .chart-panel:nth-child(4),
+  body[data-page="analytics"] .chart-panel:nth-child(5) {
+    grid-column: span 12;
+  }
+  body[data-page="analytics"] .dashboard-stats > div,
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(1),
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(2),
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(3) {
+    grid-column: span 12;
+    min-height: 112px;
+    padding: 22px 20px 20px 88px;
+  }
+  body[data-page="analytics"] .stat-icon {
+    top: 28px;
+    left: 22px;
+  }
+  body[data-page="ratings"] .rating-list li,
+  body[data-page="ratings"] .rating-list li:nth-child(1),
+  body[data-page="ratings"] .rating-list li:nth-child(2) {
+    grid-column: span 12;
+  }
+  body[data-page="ratings"] .rating-list li:nth-child(2),
+  body[data-page="ratings"] .rating-list li:nth-child(even) {
+    border-radius: 28px 3px 3px 3px;
+  }
+}
+
+@media (max-width: 650px) {
+  body[data-page="ratings"] .main-content,
+  body[data-page="analytics"] .main-content,
+  body:is([data-page="preferences"], [data-page="playlist"]) .main-content {
+    padding: 130px 15px 112px;
+  }
+  body[data-page="ratings"] .sidebar-bottom,
+  body[data-page="analytics"] .sidebar-bottom,
+  body:is([data-page="preferences"], [data-page="playlist"]) .sidebar-bottom {
+    top: 16px;
+    right: 16px;
+    bottom: auto;
+  }
+  body[data-page="ratings"] .avatar,
+  body[data-page="analytics"] .avatar,
+  body:is([data-page="preferences"], [data-page="playlist"]) .avatar {
+    flex-basis: 38px;
+    height: 38px;
+  }
+  body[data-page="ratings"] .topbar,
+  body[data-page="analytics"] .topbar,
+  body:is([data-page="preferences"], [data-page="playlist"]) .topbar,
+  body[data-page="ratings"] .topbar.is-scrolled,
+  body[data-page="analytics"] .topbar.is-scrolled,
+  body:is([data-page="preferences"], [data-page="playlist"]) .topbar.is-scrolled {
+    top: 70px;
+    right: 15px;
+    left: 15px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  body[data-page="ratings"] .search-form,
+  body[data-page="analytics"] .search-form,
+  body:is([data-page="preferences"], [data-page="playlist"]) .search-form {
+    width: 100%;
+    min-height: 43px;
+    margin: 0;
+  }
+  body[data-page="ratings"] .topbar-actions,
+  body[data-page="analytics"] .topbar-actions,
+  body:is([data-page="preferences"], [data-page="playlist"]) .topbar-actions {
+    display: none;
+  }
+  body[data-page="ratings"] .navigation,
+  body[data-page="analytics"] .navigation,
+  body:is([data-page="preferences"], [data-page="playlist"]) .navigation {
+    bottom: 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    width: calc(100% - 24px);
+    padding: 6px;
+    border-radius: 25px;
+  }
+  body[data-page="ratings"] .navigation a,
+  body[data-page="analytics"] .navigation a,
+  body:is([data-page="preferences"], [data-page="playlist"]) .navigation a {
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    min-height: 53px;
+    padding: 6px 2px;
+    border-radius: 18px;
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  body[data-page="ratings"] .navigation a svg,
+  body[data-page="analytics"] .navigation a svg,
+  body:is([data-page="preferences"], [data-page="playlist"]) .navigation a svg {
+    width: 17px;
+    height: 17px;
+  }
+  body[data-page="ratings"] .page-heading,
+  body[data-page="analytics"] .page-heading,
+  body:is([data-page="preferences"], [data-page="playlist"]) .page-heading {
+    display: block;
+    min-height: 280px;
+    padding: 36px 5px 30px;
+  }
+  body[data-page="ratings"] .page-heading h1,
+  body[data-page="analytics"] .page-heading h1,
+  body:is([data-page="preferences"], [data-page="playlist"]) .page-heading h1 {
+    margin-bottom: 18px;
+    font-size: clamp(50px, 15vw, 64px);
+  }
+  body[data-page="ratings"] .page-heading p,
+  body[data-page="analytics"] .page-heading p,
+  body:is([data-page="preferences"], [data-page="playlist"]) .page-heading p {
+    font-size: 11px;
+  }
+  body[data-page="ratings"] .page-heading > .button,
+  body:is([data-page="preferences"], [data-page="playlist"]) .page-heading > .button {
+    min-height: 40px;
+    margin-top: 19px;
+    padding-inline: 16px;
+    font-size: 10px;
+  }
+  body[data-page="ratings"] .section-kicker,
+  body[data-page="analytics"] .section-kicker,
+  body:is([data-page="preferences"], [data-page="playlist"]) .section-kicker {
+    font-size: 7px;
+    letter-spacing: .16em;
+  }
+  body[data-page="ratings"] .rating-list {
+    gap: 15px;
+  }
+  body[data-page="ratings"] .rating-list li {
+    padding: 10px 10px 16px;
+  }
+  body[data-page="ratings"] .rating-list .cover-small {
+    flex-basis: 62px;
+    width: 62px;
+  }
+  body[data-page="ratings"] .rating-list li:nth-child(-n + 2) .cover-small {
+    flex-basis: 72px;
+    width: 72px;
+  }
+  body[data-page="ratings"] .rating-item-link strong,
+  body[data-page="ratings"] .rating-list li:nth-child(-n + 2) .rating-item-link strong {
+    font-size: 19px;
+  }
+  body[data-page="ratings"] .rating-form {
+    gap: 6px 5px;
+  }
+  body[data-page="ratings"] .star-option {
+    width: 32px;
+    height: 35px;
+    font-size: 19px;
+  }
+  body[data-page="ratings"] .rating-form .button {
+    min-height: 33px;
+    padding-inline: 11px;
+  }
+  body[data-page="analytics"] .dashboard-stats {
+    gap: 11px;
+    margin-top: 19px;
+  }
+  body[data-page="analytics"] .dashboard-stats > div,
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(1),
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(2),
+  body[data-page="analytics"] .dashboard-stats > div:nth-child(3) {
+    min-height: 99px;
+    padding: 20px 16px 18px 76px;
+  }
+  body[data-page="analytics"] .stat-icon {
+    top: 24px;
+    left: 19px;
+    width: 44px;
+    height: 44px;
+  }
+  body[data-page="analytics"] .dashboard-stats dd strong {
+    font-size: 38px;
+  }
+  body[data-page="analytics"] .chart-grid {
+    gap: 15px;
+    margin-top: 20px;
+  }
+  body[data-page="analytics"] .chart-panel {
+    padding: 18px 13px 12px;
+  }
+  body[data-page="analytics"] .chart-title h2 {
+    font-size: 17px;
+  }
+  body[data-page="analytics"] .chart-view {
+    height: 255px;
+  }
+  body[data-page="analytics"] .chart-panel:nth-child(5) .chart-view {
+    height: 280px;
+  }
+  body[data-page="analytics"] .detail-section {
+    margin-top: 38px;
+    padding-top: 26px;
+  }
+  body[data-page="analytics"] .experiment-details {
+    padding: 12px 14px 16px;
+  }
+  body:is([data-page="preferences"], [data-page="playlist"]) .profile-panel {
+    margin-top: 22px;
+    padding: 22px 16px;
+    border-radius: 3px 26px 3px 3px;
+  }
+  body:is([data-page="preferences"], [data-page="playlist"]) .choice-chip > span {
+    min-height: 36px;
+    padding: 7px 12px;
+    font-size: 10px;
+  }
+  body[data-page="ratings"] .site-footer,
+  body[data-page="analytics"] .site-footer,
+  body:is([data-page="preferences"], [data-page="playlist"]) .site-footer {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-top: 65px;
+    font-size: 7px;
+  }
+  body[data-page="ratings"] .site-footer > span:last-child,
+  body[data-page="analytics"] .site-footer > span:last-child,
+  body:is([data-page="preferences"], [data-page="playlist"]) .site-footer > span:last-child {
+    width: 100%;
+    margin: 5px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="ratings"] .rating-list li,
+  body[data-page="analytics"] .dashboard-stats > div {
+    transition: none;
+  }
+}
+/* 歌单详情延续新版星轨主题，包括已上线的播放及短评操作。 */
+body[data-page="playlist"] {
+  --error: #f3a6b2;
+  --success: #a6e0c4;
+  --tint: rgba(168, 223, 216, .12);
+}
+body[data-page="playlist"] .playlist-detail {
+  border-color: var(--line);
+  background: radial-gradient(ellipse at 100% 0, rgba(96, 137, 184, .18), transparent 58%), var(--surface);
+  border-radius: 24px 48px 24px 24px;
+}
+body[data-page="playlist"] .detail-art { transform: none; }
+body[data-page="playlist"] .detail-tags .chip,
+body[data-page="playlist"] .button-secondary {
+  color: var(--text); border-color: var(--line); background: rgba(168, 223, 216, .07);
+}
+body[data-page="playlist"] .button-secondary:hover,
+body[data-page="playlist"] .track-play:hover,
+body[data-page="playlist"] .track-play[aria-expanded="true"] {
+  color: var(--primary); border-color: var(--primary); background: rgba(168, 223, 216, .12);
+}
+body[data-page="playlist"] .track-list,
+body[data-page="playlist"] .related-grid .playlist-card {
+  border-color: var(--line); background: var(--surface); color: var(--text);
+}
+body[data-page="playlist"] .track-list li,
+body[data-page="playlist"] .song-comment { border-color: var(--line); }
+body[data-page="playlist"] summary.track-line:hover,
+body[data-page="playlist"] .song-discussion[open] { background: rgba(168, 223, 216, .06); }
+body[data-page="playlist"] .comment-feed { background: rgba(9, 14, 25, .45); }
+body[data-page="playlist"] .track-preview { border-color: rgba(168, 223, 216, .26); }
+body[data-page="playlist"] .track-player { background: rgba(13, 19, 35, .84); }
+body[data-page="playlist"] .star-option { color: #59677f; }
+body[data-page="playlist"] .star-option:has(input:checked),
+body[data-page="playlist"] .star-option:has(~ .star-option input:checked),
+body[data-page="playlist"] .stars:has(.is-preview) .star-option { color: #d9bb8e; }
+body[data-page="playlist"] .stars .star-option.is-preview ~ .star-option { color: #59677f; }
+body[data-page="playlist"] .star-option.is-preview { background: rgba(216, 187, 142, .09); }
+body[data-page="playlist"] .related-grid .playlist-card:hover { border-color: var(--primary); }
+body[data-page="playlist"] .track-list > li[id^="track-"] { scroll-margin-top: 130px; }
+body[data-page="playlist"] .track-list > li:target { background: rgba(168, 223, 216, .14); box-shadow: inset 3px 0 var(--primary); }

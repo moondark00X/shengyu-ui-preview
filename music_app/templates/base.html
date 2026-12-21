@@ -1,26 +1,44 @@
 {% from "components.html" import icon with context %}
 {% set destination_path = (request.full_path if request.query_string else request.path) if request.blueprint != 'auth' else destination|default(none) %}
+{% set auth_page = request.blueprint == 'auth' %}
+{% set immersive_page = auth_page or active in ['discover', 'recommendations', 'ratings', 'analytics', 'preferences', 'playlist'] %}
 <!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F6F7F9">
+  <meta name="theme-color" content="{{ '#060812' if immersive_page else '#f4f5f7' }}">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{{ title }} · 声屿</title>
-  <link rel="icon" href="{{ url_for('favicon') }}" type="image/x-icon">
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  <link rel="icon" href="{{ url_for('favicon', v='tide-1') }}" type="image/x-icon" sizes="16x16 32x32 48x48 64x64">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v='20261221-10') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='immersive.css', v='20261221-10') }}">
+  {% if active in ['ratings', 'analytics', 'preferences', 'playlist'] %}<link rel="stylesheet" href="{{ url_for('static', filename='interior.css', v='20261221-10') }}">{% endif %}
+  {% if auth_page %}<link rel="stylesheet" href="{{ url_for('static', filename='auth.css', v='20261221-10') }}">{% endif %}
+  <script defer src="{{ url_for('static', filename='app.js', v='20261221-9') }}"></script>
+  <script defer src="{{ url_for('static', filename='immersive.js', v='20261221-7') }}"></script>
   {% block head %}{% endblock %}
 </head>
-<body data-signed-in="{{ 'true' if user else 'false' }}">
+<body data-signed-in="{{ 'true' if user else 'false' }}" data-page="{{ 'auth' if auth_page else active|default('other') }}">
   <a class="skip-link" href="#main">跳至主要内容</a>
+  <div class="ambient-light" aria-hidden="true"></div>
+  {% if immersive_page %}
+  <div class="immersive-atmosphere" aria-hidden="true">
+    <span class="aurora aurora-jade"></span>
+    <span class="aurora aurora-indigo"></span>
+    <span class="aurora aurora-champagne"></span>
+    <span class="star-trail-field"></span>
+    <span class="caustic-field"></span>
+  </div>
+  {% endif %}
+  <div class="scroll-progress" aria-hidden="true"><i></i></div>
   <div class="app-shell">
     <aside class="sidebar" aria-label="站点导航">
-      <a class="brand" href="{{ url_for('web.discover') }}" aria-label="声屿首页">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span>声屿</span>
+      <a class="brand{% if immersive_page %} brand-immersive{% endif %}" href="{{ url_for('web.discover') }}" aria-label="声屿首页">
+        <img src="{{ url_for('static', filename='shengyu.svg') }}" alt="声屿" width="115" height="46">
       </a>
+      <p class="nav-label">音乐空间</p>
       <nav class="navigation" aria-label="主要导航">
         {% for id, endpoint, symbol, label in [
           ('discover', 'web.discover', 'discover', '发现音乐'),
@@ -31,15 +49,26 @@
         <a href="{{ url_for(endpoint) }}"{% if active == id %} aria-current="page"{% endif %}>{{ icon(symbol) }}<span>{{ label }}</span></a>
         {% endfor %}
       </nav>
+      <div class="sidebar-note">
+        <span class="sidebar-note-icon">{{ icon('headphones', 19) }}</span>
+        <p>让每一份喜欢<br>都有回声。</p>
+        <span>LISTEN · FEEL · DISCOVER</span>
+      </div>
       <div class="sidebar-bottom">
         {% if user %}
-        <a class="account-card" href="{{ url_for('web.preferences') }}"{% if active == 'preferences' %} aria-current="page"{% endif %}>
+        <a class="account-card" href="{{ url_for('web.preferences') }}" aria-label="音乐偏好 · {{ user.display_name }}"{% if active == 'preferences' %} aria-current="page"{% endif %}>
           <span class="avatar">{{ user.display_name[:1] }}</span>
           <span class="account-text"><strong>{{ user.display_name }}</strong><small>音乐偏好</small></span>
           {{ icon('chevron', 16) }}
         </a>
+        {% if immersive_page and not auth_page %}
+        <form class="mobile-logout" method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon-button" type="submit" aria-label="退出登录" title="退出登录">{{ icon('logout', 19) }}</button>
+        </form>
+        {% endif %}
         {% else %}
-        <a class="account-card" href="{{ url_for('auth.login', next=destination_path) }}" data-login-return>
+        <a class="account-card" href="{{ url_for('auth.login', next=destination_path) }}" aria-label="登录" data-login-return>
           <span class="avatar">{{ icon('user', 18) }}</span><span class="account-text"><strong>登录</strong><small>管理偏好与评分</small></span>{{ icon('chevron', 16) }}
         </a>
         {% endif %}
@@ -49,8 +78,9 @@
       <header class="topbar">
         <form class="search-form" action="{{ url_for('web.discover') }}" method="get" role="search" data-history-endpoint="{{ url_for('api.search_history') }}" {% if active == 'discover' %}data-live-search{% endif %}>
           <button aria-label="搜索歌单" type="submit" class="search-icon">{{ icon('search', 20) }}</button>
-          <label class="sr-only" for="catalog-search">搜索歌单、标签或创建者</label>
-          <input id="catalog-search" name="q" type="search" autocomplete="off" maxlength="120" placeholder="搜索歌单、风格或创建者" value="{{ catalog.q if catalog is defined else '' }}">
+          <label class="sr-only" for="catalog-search">搜索歌曲、歌手、歌单、标签或创建者</label>
+          <input id="catalog-search" name="q" type="search" autocomplete="off" maxlength="120" placeholder="搜索歌曲、歌手、歌单" value="{{ catalog.q if catalog is defined else '' }}" aria-keyshortcuts="/">
+          <kbd class="search-shortcut" aria-hidden="true">/</kbd>
         </form>
         <div class="topbar-actions">
           {% if app_mode == 'demo' %}<span class="dataset-label">合成演示</span>{% elif app_mode == 'preview' %}<span class="dataset-label">本地预览</span>{% endif %}
@@ -70,6 +100,7 @@
         <p class="notice notice-{{ category }}" role="status">{{ message }}</p>
         {% endfor %}
         {% block content %}{% endblock %}
+        <footer class="site-footer"><span class="footer-mark" aria-hidden="true"></span>声屿 · 让每一份喜欢，都有回声。<span>SHENGYU MUSIC</span></footer>
       </main>
     </div>
   </div>

@@ -1,10 +1,11 @@
 {% from "components.html" import icon, playlist_card with context %}
 <div class="section-header">
   <div>
-    {% if catalog.q or catalog.tag or catalog.page > 1 %}
-    <h1 class="catalog-title">{{ '搜索结果' if catalog.q else '探索歌单' }}</h1>
+    <span class="section-kicker">THE PLAYLIST ARCHIVE · VOL. 01</span>
+    {% if catalog.q %}
+    <h1 class="catalog-title">搜索结果</h1>
     {% else %}<h2>探索歌单</h2>{% endif %}
-    <p class="section-meta">{% if catalog.q %}“{{ catalog.q }}” · {% endif %}{{ catalog.total }} 份歌单</p>
+    <p class="section-meta">{% if catalog.q %}“{{ catalog.q }}” · {{ catalog.song_total }} 首歌曲 · {% endif %}{{ catalog.total }} 份歌单</p>
   </div>
   <form class="sort-form" action="{{ url_for('web.discover') }}" method="get" data-catalog-sort>
     {% if catalog.q %}<input type="hidden" name="q" value="{{ catalog.q }}">{% endif %}
@@ -21,7 +22,29 @@
   <a class="chip{% if catalog.tag == tag %} chip-selected{% endif %}" href="{{ url_for('web.discover', q=catalog.q or none, tag=tag or none, sort=catalog.sort if catalog.sort != 'popular' else none) }}" data-catalog-link{% if catalog.tag == tag %} aria-current="true"{% endif %}>{{ tag or '全部' }}</a>
   {% endfor %}
 </nav>
+{% if catalog.q and catalog.songs %}
+<section class="song-search-results" id="song-results" aria-labelledby="song-results-title">
+  <div class="song-search-heading"><h2 id="song-results-title">歌曲</h2><span>{{ catalog.song_total }} 首匹配</span></div>
+  <ol class="song-search-list">
+    {% for song in catalog.songs %}
+    <li><a href="{{ url_for('web.playlist', item_id=song.playlist_id, _anchor='track-' ~ song.id) }}" class="song-search-link">
+      <span class="song-search-icon">{{ icon('music', 18) }}</span>
+      <span class="song-search-info"><strong>{{ song.name or '未知曲名' }}</strong><small>{{ song.artist or '未知歌手' }}</small></span>
+      <span class="song-search-action">定位曲目 {{ icon('arrow', 16) }}</span>
+    </a></li>
+    {% endfor %}
+  </ol>
+  {% if catalog.song_pages > 1 %}
+  <nav class="pagination" aria-label="歌曲分页" data-song-pagination>
+    {% if catalog.song_page > 1 %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page, song_page=catalog.song_page-1, _anchor='song-results') }}" data-catalog-link>上一页</a>{% endif %}
+    <span>第 {{ catalog.song_page }} / {{ catalog.song_pages }} 页</span>
+    {% if catalog.song_page < catalog.song_pages %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page, song_page=catalog.song_page+1, _anchor='song-results') }}" data-catalog-link>下一页</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endif %}
 {% if catalog.items %}
+{% if catalog.q %}<h2 class="playlist-search-title" id="playlist-results">相关歌单</h2>{% endif %}
 <div class="playlist-grid">
   {% for item in catalog.items %}{{ playlist_card(item, eager=loop.index <= 2) }}{% endfor %}
 </div>
@@ -35,8 +58,8 @@
 {% endif %}
 {% if catalog.pages > 1 %}
 <nav class="pagination" aria-label="歌单分页">
-  {% if catalog.page > 1 %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q or none, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page-1) }}" data-catalog-link>上一页</a>{% endif %}
+  {% if catalog.page > 1 %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q or none, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page-1, song_page=catalog.song_page if catalog.song_page > 1 else none, _anchor='playlist-results' if catalog.q else 'explore') }}" data-catalog-link>上一页</a>{% endif %}
   <span>第 {{ catalog.page }} / {{ catalog.pages }} 页</span>
-  {% if catalog.page < catalog.pages %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q or none, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page+1) }}" data-catalog-link>下一页</a>{% endif %}
+  {% if catalog.page < catalog.pages %}<a class="button button-secondary button-small" href="{{ url_for('web.discover', q=catalog.q or none, tag=catalog.tag or none, sort=catalog.sort, page=catalog.page+1, song_page=catalog.song_page if catalog.song_page > 1 else none, _anchor='playlist-results' if catalog.q else 'explore') }}" data-catalog-link>下一页</a>{% endif %}
 </nav>
 {% endif %}

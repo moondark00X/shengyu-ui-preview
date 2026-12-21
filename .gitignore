@@ -5,5 +5,11 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+.env.*
+*.sqlite
+*.sqlite3
+*.db
+*.log
 data/collected/
-
+output/
+artifacts/browser/

@@ -1,0 +1,6 @@
+{% for row in rows %}
+<div class="song-comment">
+  <p>{{ row.body }}</p>
+  <small>{% if row.published_at %}<time>{{ row.published_at|comment_date }}</time>{% endif %}{% if row.liked_count %}<span>{{ row.liked_count|compact_number }} 人赞过</span>{% endif %}</small>
+</div>
+{% endfor %}

@@ -1,32 +1,41 @@
 {% from "components.html" import cover, icon with context %}
 {% if ranked %}
-<p class="section-meta recommendation-count">{{ ranked|length }} 份歌单{% if recommendation.rated_count %} · 已评 {{ recommendation.rated_count }} 份{% endif %}</p>
+<p class="section-meta recommendation-count"><span>CURATED OBJECTS</span> {{ ranked|length }} 份声音藏品{% if recommendation.rated_count %} · 已评 {{ recommendation.rated_count }} 份{% endif %}</p>
 <ol class="recommendation-list">
   {% for item, result in ranked %}
-  <li class="recommendation-row">
-    {% if loop.changed(result.priority) %}
-    <div class="ranking-group">
+  {% if loop.changed(result.priority) %}
+  <li class="ranking-group">
+    <span class="ranking-group-mark" aria-hidden="true"></span>
+    <div>
       {% if result.method == method %}{{ methods[method] }}{% if method == 'hybrid' and recommendation.rated_count < 5 %} · 评分不足 5 份，优先结合偏好与热度{% endif %}
       {% elif result.method == 'content' %}内容补充 · 可用协同预测不足
       {% elif not user and not demo %}热门歌单 · 登录后可按偏好匹配
       {% else %}热门补充 · {{ '其余歌单缺少匹配或有效预测' if not loop.first else '目前缺少匹配或有效预测' }}{% endif %}
       <span>按组内分数排序</span>
     </div>
-    {% endif %}
-    <span class="rank-number">{{ '%02d'|format(loop.index) }}</span>
-    <a class="recommendation-art" href="{{ url_for('web.playlist', item_id=item.id) }}" aria-label="查看 {{ item.name }}">{{ cover(item, 'small') }}</a>
+  </li>
+  {% endif %}
+  <li class="recommendation-row" style="--gallery-order: {{ loop.index0 }}">
+    <a class="recommendation-art" href="{{ url_for('web.playlist', item_id=item.id) }}" aria-label="查看 {{ item.name }}">
+      {{ cover(item, 'gallery') }}
+      <span class="recommendation-art-wash" aria-hidden="true"></span>
+      <span class="rank-number">{{ '%02d'|format(loop.index) }}</span>
+      <span class="recommendation-object" aria-hidden="true">SOUND OBJECT / {{ '%03d'|format(loop.index) }}</span>
+      <span class="recommendation-open" aria-hidden="true">{{ icon('arrow', 19) }}</span>
+    </a>
     <div class="recommendation-main">
+      <span class="recommendation-method">{{ methods[result.method] }}</span>
       <a class="recommendation-title" href="{{ url_for('web.playlist', item_id=item.id) }}">{{ item.name }}</a>
-      <p class="recommendation-facts">
-        <span>{{ '类型 ' ~ item.category if item.category else '未分类' }}</span>
-        <span>{{ '标签 ' ~ (item.tags|join('、')) if item.tags else '暂无原始标签' }}</span>
-        <span>播放 {{ item.play_count|compact_number }}</span>
-        <strong>排序分 {{ '%.3f'|format(result.score) }}</strong>
-      </p>
       <p class="recommendation-reason">{{ result.reason }}</p>
+      <p class="recommendation-facts">
+        <span>{{ item.category or '未分类' }}</span>
+        <span>PLAY {{ item.play_count|compact_number }}</span>
+        <strong>SCORE {{ '%.3f'|format(result.score) }}</strong>
+      </p>
+      {% if item.tags %}<p class="recommendation-tags">{{ item.tags|join(' · ') }}</p>{% endif %}
     </div>
     <details class="recommendation-explanation">
-      <summary>为什么推荐</summary>
+      <summary>解读这次共鸣 <span aria-hidden="true">＋</span></summary>
       <dl>
         <div><dt>排序方式</dt><dd>{{ methods[result.method] }}{% if result.method != method %}（回退）{% endif %}</dd></div>
         <div><dt>排序分</dt><dd>{{ '%.3f'|format(result.score) }}</dd></div>

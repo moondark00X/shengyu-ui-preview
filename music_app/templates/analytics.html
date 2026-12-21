@@ -5,13 +5,13 @@
 <script defer src="{{ url_for('static', filename='charts.js') }}"></script>
 {% endblock %}
 {% block content %}
-<div class="page-heading">
-  <div><h1>数据分析</h1><p>查看歌单目录、评分分布和推荐实验。</p></div>
+<div class="page-heading interior-heading">
+  <div><span class="section-kicker">LISTENING INTELLIGENCE · SIGNAL OBSERVATORY</span><h1>数据分析</h1><p>查看歌单目录、评分分布和推荐实验。</p></div>
 </div>
 <dl class="dashboard-stats">
-  <div><dt>目录歌单</dt><dd>{{ data.playlist_count }} <span>份</span></dd></div>
-  <div><dt>采集评论</dt><dd>{{ data.comment_count }} <span>条</span></dd></div>
-  <div><dt>本站评分</dt><dd>{{ data.rating_count }} <span>条</span></dd></div>
+  <div><span class="stat-icon">{{ icon('discover', 22) }}</span><dt>目录歌单</dt><dd><strong data-count="{{ data.playlist_count }}">{{ data.playlist_count }}</strong><span>份</span></dd></div>
+  <div><span class="stat-icon">{{ icon('comment', 22) }}</span><dt>采集评论</dt><dd><strong data-count="{{ data.comment_count }}">{{ data.comment_count }}</strong><span>条</span></dd></div>
+  <div><span class="stat-icon">{{ icon('star', 22) }}</span><dt>本站评分</dt><dd><strong data-count="{{ data.rating_count }}">{{ data.rating_count }}</strong><span>条</span></dd></div>
 </dl>
 {% if data.source %}<p class="section-meta dataset-source">数据来源 · {{ data.source }}</p>{% endif %}
 {% if data.evaluation_stale %}<p class="notice">歌单目录或算法版本已变更，已隐藏不匹配的评价，请重新运行离线评价。</p>{% endif %}

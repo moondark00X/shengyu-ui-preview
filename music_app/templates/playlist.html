@@ -50,7 +50,7 @@
   <div class="section-header">
     <div>
       <h2>曲目</h2>
-      <p class="section-meta">{% if not songs %}暂无曲目明细{% elif item.track_count is not none and item.track_count != songs|length %}已收录 {{ songs|length }} 首，原歌单标注 {{ item.track_count }} 首{% else %}共 {{ songs|length }} 首{% endif %}{% if discussions %} · {{ discussions|length }} 首有短评{% endif %}</p>
+      <p class="section-meta">{% if not songs %}暂无曲目明细{% elif item.track_count is not none and item.track_count != songs|length %}已收录 {{ songs|length }} 首，原歌单标注 {{ item.track_count }} 首{% else %}共 {{ songs|length }} 首{% endif %}{% if discussions %} · {{ discussions|length }} 首有短评{% endif %}{% if playable %} · {{ playable|length }} 首可播放{% endif %}</p>
     </div>
     {% if discussions %}
     <label class="preview-switch"><input type="checkbox" id="show-previews" checked>短评预览</label>
@@ -60,21 +60,21 @@
   <p class="section-meta comment-source" id="comments">{% if netease %}选自网易云音乐公开评论，点赞数以采集时为准。{% endif %}点曲目展开本站收录的短评。{% if discussions|length < songs|length and netease %}未收录的可去原站查看。{% endif %}</p>
   {% endif %}
   {% if songs %}
-  <ol class="track-list">
+  <ol class="track-list{% if playable %} has-track-players{% endif %}">
     {% for song, position in songs %}
     {% set rows = discussions.get(song.id) %}
     {% set source = 'https://music.163.com/song?id=' ~ song.id if netease and song.id.isdecimal() else '' %}
-    <li>
+    <li id="track-{{ song.id }}">
       {% if rows %}
-      <details class="song-discussion" id="comments-{{ song.id }}">
+      <details class="song-discussion" id="comments-{{ song.id }}"{% if expanded == song.id %} open{% elif rows|length > 1 %} data-comments-url="{{ url_for('api.song_comments', item_id=item.id, song_id=song.id) }}"{% endif %}>
         <summary class="track-line">{{ track_line(song, position, rows, source) }}</summary>
         <div class="comment-feed">
-          {% for row in rows %}
-          <div class="song-comment">
-            <p>{{ row.body }}</p>
-            <small>{% if row.published_at %}<time>{{ row.published_at|comment_date }}</time>{% endif %}{% if row.liked_count %}<span>{{ row.liked_count|compact_number }} 人赞过</span>{% endif %}</small>
-          </div>
-          {% endfor %}
+          {% if expanded == song.id or rows|length == 1 %}
+            {% include "fragments/comments.html" %}
+          {% else %}
+            <p class="song-comment">{{ rows[0].body }}</p>
+            <a class="inline-link" data-all-comments href="{{ url_for('web.playlist', item_id=item.id, comments=song.id, _anchor='comments-' ~ song.id) }}">查看全部 {{ rows|length }} 条短评</a>
+          {% endif %}
           <div class="comment-footer">
             {% if source %}<a class="track-source" href="{{ source }}" target="_blank" rel="noopener noreferrer">去网易云查看 {{ icon('external', 14) }}</a>{% endif %}
             <button type="button" hidden data-collapse-comments>收起短评 {{ icon('chevron', 15) }}</button>
@@ -84,9 +84,22 @@
       {% else %}
       <div class="track-line">{{ track_line(song, position, rows, source) }}</div>
       {% endif %}
+      {% if song.id in playable %}
+      <button class="track-play" type="button" data-player-source="{{ playable[song.id] }}" data-player-title="{{ song.name or '曲目 ' ~ song.id }}" data-player-alternate="{{ 'true' if playable[song.id] != song.id else 'false' }}" aria-label="播放 {{ song.name or '曲目 ' ~ song.id }}" aria-controls="track-player" aria-expanded="false" hidden>{{ icon('headphones', 16) }}<span>播放</span></button>
+      {% endif %}
     </li>
     {% endfor %}
   </ol>
+  {% if playable %}
+  <section class="track-player" id="track-player" aria-label="网易云音乐播放器" hidden>
+    <div class="track-player-header">
+      <p><strong data-now-playing></strong><span class="section-meta" data-player-version></span></p>
+      <button type="button" data-close-player class="track-player-close">收起</button>
+    </div>
+    <div data-player-frame></div>
+    <a class="track-source" data-player-link target="_blank" rel="noopener noreferrer">网易云音乐 {{ icon('external', 14) }}</a>
+  </section>
+  {% endif %}
   {% if songs|length > 30 %}<a class="inline-link" href="#tracks">返回曲目开头</a>{% endif %}
   {% endif %}
 </section>

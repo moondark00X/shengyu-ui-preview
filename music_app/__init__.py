@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from werkzeug.exceptions import HTTPException
 
 from .db import DatabaseUnavailable, close_db, database_status, portable_config, setup_database
+from .performance import setup_performance
 
 
 def local_secret(instance: Path) -> str:
@@ -25,16 +26,16 @@ def create_app(test_config=None) -> Flask:
 
     app = Flask(__name__, instance_relative_config=True)
     instance = Path(app.instance_path)
-    mode = "preview".casefold()
+    mode = os.environ.get("MUSIC_APP_MODE", "mysql").casefold()
     app.config.from_mapping(
         MODE=mode,
         HOSTED=False,
-        DATABASE_URL=None,
-        DATABASE_SSL_CA=None,
-        SECRET_KEY=None,
+        DATABASE_URL=os.environ.get("MUSIC_DATABASE_URL"),
+        DATABASE_SSL_CA=os.environ.get("MUSIC_DATABASE_SSL_CA"),
+        SECRET_KEY=os.environ.get("MUSIC_SECRET_KEY"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=False,
+        SESSION_COOKIE_SECURE=os.environ.get("MUSIC_HTTPS") == "1",
         MAX_CONTENT_LENGTH=32 * 1024,
         LOGIN_ATTEMPT_LIMIT=5,
         LOGIN_WINDOW_SECONDS=300,
@@ -59,10 +60,8 @@ def create_app(test_config=None) -> Flask:
     elif mode == "mysql" and not app.config["DATABASE_URL"] and "DATABASE_URL" not in (test_config or {}):
         app.config["DATABASE_URL"], _ = portable_config()
 
-    if mode == "mysql" and not app.testing:
-        raise RuntimeError("UI 副本只允许使用本地 SQLite。")
-    app.config["TEMPLATES_AUTO_RELOAD"] = True
     setup_database(app)
+    setup_performance(app)
     app.teardown_appcontext(close_db)
     app.register_blueprint(auth.bp)
     app.register_blueprint(web.bp)
@@ -95,7 +94,7 @@ def create_app(test_config=None) -> Flask:
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; img-src 'self' https: data:; "
             "style-src 'self' 'unsafe-inline'; script-src 'self'; "
-            "connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+            "connect-src 'self'; frame-src https://music.163.com; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         )
         if request.endpoint == "favicon" or (
                 request.endpoint == "static" and request.path.startswith(("/static/covers/", "/static/vendor/"))):

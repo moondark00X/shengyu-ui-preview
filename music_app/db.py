@@ -1,12 +1,13 @@
 import json
 from pathlib import Path
 
-from flask import current_app, g
+from threading import Lock, Timer
+from time import monotonic
+from flask import current_app, g, has_request_context
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import NullPool
 
 from .models import Base, LoginThrottle, Playlist
 
@@ -25,6 +26,56 @@ def portable_config():
         "mysql+pymysql", username=settings["username"], password=settings["password"],
         host="127.0.0.1", port=settings["port"], database=settings["database"],
     ), folder
+
+
+def manage_connections(engine, idle_seconds=75):
+    """短时间复用 TLS 连接。最后一次归还后空闲满窗口即释放，不发送定时心跳。"""
+    lock = Lock()
+    deadline = 0
+    scheduled = False
+
+    def schedule(delay):
+        timer = Timer(delay, expire)
+        timer.daemon = True
+        timer.start()
+
+    def expire():
+        nonlocal scheduled
+        with lock:
+            left = deadline - monotonic()
+            if left > 0:
+                schedule(left)
+                return
+            scheduled = False
+        # dispose 只关闭池中的空闲连接，不中断正在使用的事务。
+        engine.dispose()
+
+    @event.listens_for(engine, "checkin")
+    def released(connection, record):
+        nonlocal deadline, scheduled
+        with lock:
+            deadline = monotonic() + idle_seconds
+            if not scheduled:
+                scheduled = True
+                schedule(idle_seconds)
+
+    @event.listens_for(engine, "do_connect")
+    def connecting(dialect, record, args, kwargs):
+        record.info["started"] = monotonic()
+
+    @event.listens_for(engine, "connect")
+    def connected(connection, record):
+        if has_request_context() and "started" in record.info:
+            g.connect_ms = (monotonic() - record.info.pop("started")) * 1000
+
+    @event.listens_for(engine, "before_cursor_execute")
+    def before_sql(conn, cursor, statement, params, context, many):
+        context.start_time = monotonic()
+
+    @event.listens_for(engine, "after_cursor_execute")
+    def after_sql(conn, cursor, statement, params, context, many):
+        if has_request_context():
+            g.sql_ms = g.get("sql_ms", 0) + (monotonic() - context.start_time) * 1000
 
 
 def setup_database(app) -> None:
@@ -48,8 +99,10 @@ def setup_database(app) -> None:
 
         connect_args["ssl"] = ssl.create_default_context(cafile=app.config["DATABASE_SSL_CA"])
     if app.config["HOSTED"]:
-        # Railway 空闲时允许应用和数据库休眠，归还会话时关闭实际连接。
-        engine = create_engine(url, poolclass=NullPool, connect_args=connect_args)
+        engine = create_engine(url, pool_size=2, max_overflow=2, pool_timeout=4,
+                               pool_pre_ping=True, pool_use_lifo=True, pool_recycle=240,
+                               connect_args=connect_args)
+        manage_connections(engine)
     else:
         engine = create_engine(url, pool_pre_ping=True, connect_args=connect_args)
     if engine.dialect.name == "sqlite":

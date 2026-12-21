@@ -3,10 +3,34 @@
 {% block content %}
 <div class="account-layout">
   <section class="account-intro">
+    <div class="account-constellation" aria-hidden="true">
+      <span class="constellation-halo"></span>
+      <span class="constellation-orbit orbit-north"></span>
+      <span class="constellation-orbit orbit-tide"></span>
+      <span class="constellation-orbit orbit-echo"></span>
+      <span class="constellation-orbit orbit-far"></span>
+      <span class="constellation-island"><i></i></span>
+      <span class="constellation-islet"></span>
+      <span class="constellation-star star-one"></span>
+      <span class="constellation-star star-two"></span>
+      <span class="constellation-star star-three"></span>
+      <span class="constellation-star star-four"></span>
+      <span class="constellation-star star-five"></span>
+      <span class="constellation-star star-six"></span>
+      <span class="constellation-coordinate">ISLE 001 · STAR TRAIL</span>
+    </div>
+    <span class="account-eyebrow">{{ icon('spark', 15) }} {{ 'BEGIN YOUR JOURNEY' if register else 'WELCOME BACK' }}</span>
     <h1>{{ '创建账户' if register else '欢迎回来' }}</h1>
     <p>{{ '保存喜欢的音乐风格，开始建立你的歌单推荐。' if register else '继续探索歌单，查看你的音乐偏好与评分。' }}</p>
+    <ul class="account-benefits">
+      <li>{{ icon('check', 17) }}记录每一种音乐心情</li>
+      <li>{{ icon('check', 17) }}让评分描绘你的偏好</li>
+      <li>{{ icon('check', 17) }}在下一份歌单遇见共鸣</li>
+    </ul>
+    <div class="account-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </section>
   <section class="form-panel" aria-label="{{ '注册表单' if register else '登录表单' }}">
+    <div class="form-panel-heading"><span>{{ '注册声屿账户' if register else '登录声屿' }}</span><small>{{ '建立你的音乐档案' if register else '继续你的音乐旅程' }}</small></div>
     <form method="post" class="stack-form" data-form-errors>
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="next" value="{{ destination or '' }}">

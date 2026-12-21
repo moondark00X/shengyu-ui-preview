@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none">
+  <defs>
+    <linearGradient id="orbitWarm" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d9c19a" stop-opacity="0"/>
+      <stop offset=".22" stop-color="#e2c79f" stop-opacity=".7"/>
+      <stop offset=".5" stop-color="#f0d7b0" stop-opacity=".92"/>
+      <stop offset=".78" stop-color="#8fd5da" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#7db4dd" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="orbitCool" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#6faed3" stop-opacity="0"/>
+      <stop offset=".32" stop-color="#9edbe0" stop-opacity=".65"/>
+      <stop offset=".68" stop-color="#92a9e0" stop-opacity=".64"/>
+      <stop offset="1" stop-color="#d2b7d9" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="orbitRose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dba49b" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#e5ad9e" stop-opacity=".62"/>
+      <stop offset=".72" stop-color="#d7b5c8" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#887bd0" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="islandGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#8ecdd7" stop-opacity=".25"/>
+      <stop offset=".38" stop-color="#667fc0" stop-opacity=".15"/>
+      <stop offset=".7" stop-color="#d2aa83" stop-opacity=".065"/>
+      <stop offset="1" stop-color="#060812" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warmGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#f0cba5" stop-opacity=".38"/>
+      <stop offset=".42" stop-color="#c99588" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#060812" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coolGlow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#b9ece6" stop-opacity=".48"/>
+      <stop offset=".35" stop-color="#7fbddf" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#060812" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="islandBody" cx=".42" cy=".32" r=".76">
+      <stop offset="0" stop-color="#385075"/>
+      <stop offset=".42" stop-color="#192945"/>
+      <stop offset="1" stop-color="#09101f"/>
+    </radialGradient>
+    <radialGradient id="islandSmall" cx=".4" cy=".3" r=".8">
+      <stop offset="0" stop-color="#6d5f7d"/>
+      <stop offset=".5" stop-color="#29344f"/>
+      <stop offset="1" stop-color="#0c1222"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8dd8db" stop-opacity=".08"/>
+      <stop offset=".38" stop-color="#f0d6ae" stop-opacity=".72"/>
+      <stop offset=".72" stop-color="#a8dce3" stop-opacity=".48"/>
+      <stop offset="1" stop-color="#9a86c2" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="rimRose" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8b8a7" stop-opacity=".22"/>
+      <stop offset=".55" stop-color="#e5afa2" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#a497d5" stop-opacity=".05"/>
+    </linearGradient>
+    <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#e4be92" stop-opacity="0"/>
+      <stop offset=".25" stop-color="#eccba4" stop-opacity=".72"/>
+      <stop offset=".5" stop-color="#fff2d9" stop-opacity=".95"/>
+      <stop offset=".7" stop-color="#9fdde0" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#849fe0" stop-opacity="0"/>
+    </linearGradient>
+    <g id="sparkle">
+      <path d="M0-8Q.8-1 8 0Q.8 1 0 8Q-.8 1-8 0Q-.8-1 0-8Z" fill="currentColor"/>
+    </g>
+    <g id="dot">
+      <circle r="1.2" fill="currentColor"/>
+    </g>
+  </defs>
+
+  <g opacity=".86">
+    <circle cx="1430" cy="286" r="330" fill="url(#islandGlow)"/>
+    <circle cx="1430" cy="286" r="138" fill="url(#warmGlow)"/>
+    <circle cx="224" cy="878" r="190" fill="url(#coolGlow)" opacity=".5"/>
+    <circle cx="966" cy="152" r="112" fill="url(#warmGlow)" opacity=".42"/>
+
+    <g transform="translate(1430 286) rotate(-18)">
+      <ellipse rx="720" ry="238" stroke="url(#orbitWarm)" stroke-width="1" opacity=".32"/>
+      <ellipse rx="604" ry="190" stroke="url(#orbitCool)" stroke-width="1.15" stroke-dasharray="2 13" opacity=".6"/>
+      <ellipse rx="512" ry="154" stroke="url(#orbitWarm)" stroke-width="1.25" opacity=".52"/>
+      <ellipse rx="418" ry="118" stroke="url(#orbitRose)" stroke-width="1" opacity=".54"/>
+      <ellipse rx="334" ry="88" stroke="url(#orbitCool)" stroke-width=".85" stroke-dasharray="88 24 8 18 180 52" opacity=".66"/>
+      <path d="M-710 8C-650 108-470 205-250 229C18 258 330 211 548 121" stroke="url(#trail)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="160 18 6 26 320 92" opacity=".72"/>
+      <path d="M-520-144C-342-210-55-203 244-144C422-108 532-62 606-4" stroke="url(#orbitWarm)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="240 34 14 42" opacity=".62"/>
+      <circle cx="-520" cy="154" r="4" fill="#f0d2aa"/>
+      <circle cx="-520" cy="154" r="13" fill="url(#warmGlow)"/>
+      <circle cx="512" cy="70" r="3" fill="#b8ebe8"/>
+      <circle cx="512" cy="70" r="11" fill="url(#coolGlow)"/>
+      <circle cx="300" cy="-92" r="2.3" fill="#e7c49e"/>
+      <circle cx="-186" cy="-166" r="2.5" fill="#a9cbe9"/>
+      <use href="#sparkle" x="604" y="0" color="#bfece8" transform="scale(.7)"/>
+    </g>
+
+    <g transform="translate(1430 286) rotate(26)">
+      <ellipse rx="592" ry="132" stroke="url(#orbitCool)" stroke-width=".9" opacity=".3"/>
+      <ellipse rx="468" ry="102" stroke="url(#orbitRose)" stroke-width=".8" stroke-dasharray="4 12" opacity=".42"/>
+      <path d="M-436-66C-322-106-156-112 0-100C170-87 324-47 430 12" stroke="url(#trail)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="46 18 2 16 124 34" opacity=".5"/>
+      <circle cx="428" cy="10" r="2.4" fill="#e6c49e"/>
+      <circle cx="-394" cy="-84" r="2" fill="#a9d9e2"/>
+    </g>
+
+    <g transform="translate(1430 286)">
+      <ellipse rx="204" ry="72" stroke="url(#rim)" stroke-width="1.2" opacity=".76"/>
+      <ellipse rx="176" ry="59" stroke="url(#rim)" stroke-width=".7" stroke-dasharray="76 18 10 14" opacity=".48"/>
+      <path d="M1288 277C1318 247 1369 232 1410 243C1439 251 1452 267 1474 276C1488 282 1499 287 1510 296C1496 319 1457 331 1413 327C1377 324 1340 315 1315 300C1304 294 1294 286 1288 277Z" fill="url(#islandBody)" stroke="url(#rim)" stroke-width="1.2"/>
+      <path d="M1308 280C1340 254 1383 243 1420 252C1446 259 1463 277 1493 292" stroke="#f2d7af" stroke-opacity=".42" stroke-width="1" stroke-linecap="round"/>
+      <path d="M1359 280C1383 265 1425 265 1455 279C1470 286 1467 301 1442 307C1411 314 1375 305 1359 291" stroke="#8dd5da" stroke-opacity=".25" stroke-width=".8"/>
+      <path d="M1482 262C1515 249 1553 251 1573 267C1590 281 1579 303 1548 314C1521 323 1486 316 1470 300C1461 290 1468 271 1482 262Z" fill="url(#islandSmall)" stroke="url(#rimRose)" stroke-width=".9"/>
+      <path d="M1491 267C1518 258 1548 259 1564 270" stroke="#f3d2be" stroke-opacity=".45" stroke-width=".8" stroke-linecap="round"/>
+      <circle cx="1394" cy="274" r="2.4" fill="#ffe1af"/>
+      <circle cx="1394" cy="274" r="10" fill="url(#warmGlow)"/>
+      <circle cx="1432" cy="292" r="1.7" fill="#bcebe7"/>
+      <circle cx="1519" cy="283" r="1.8" fill="#f3d4b5"/>
+      <circle cx="1548" cy="294" r="1.2" fill="#d7bfe7"/>
+      <path d="M1385 286C1402 291 1422 293 1440 290" stroke="#9cdde0" stroke-opacity=".22" stroke-width=".7" stroke-linecap="round"/>
+    </g>
+
+    <g transform="translate(224 878) rotate(-19)">
+      <ellipse rx="292" ry="86" stroke="url(#orbitCool)" stroke-width="1" opacity=".34"/>
+      <ellipse rx="220" ry="64" stroke="url(#orbitWarm)" stroke-width=".9" stroke-dasharray="2 11" opacity=".5"/>
+      <ellipse rx="152" ry="44" stroke="url(#orbitRose)" stroke-width=".8" opacity=".42"/>
+      <path d="M-280 16C-224 57-118 84 0 86C122 86 220 58 278 14" stroke="url(#trail)" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="96 18 4 16 142 48" opacity=".62"/>
+      <ellipse cx="12" cy="12" rx="96" ry="28" fill="url(#islandSmall)" stroke="url(#rim)" stroke-width=".9"/>
+      <path d="M-42 14C-20 0 19-2 48 9C65 15 64 27 43 33C15 41-22 34-43 23" stroke="#e8c8a7" stroke-opacity=".28" stroke-width=".8"/>
+      <circle cx="-53" cy="4" r="2.1" fill="#f2d1a7"/>
+      <circle cx="-53" cy="4" r="9" fill="url(#warmGlow)"/>
+      <circle cx="148" cy="-48" r="2" fill="#a8e4e2"/>
+    </g>
+
+    <g transform="translate(966 152) rotate(17)">
+      <ellipse rx="188" ry="55" stroke="url(#orbitWarm)" stroke-width=".9" opacity=".34"/>
+      <ellipse rx="128" ry="38" stroke="url(#orbitRose)" stroke-width=".8" stroke-dasharray="2 10" opacity=".48"/>
+      <ellipse cx="4" cy="0" rx="62" ry="18" fill="url(#islandSmall)" stroke="url(#rimRose)" stroke-width=".8"/>
+      <circle cx="-115" cy="8" r="2.2" fill="#f3d0a7"/>
+      <circle cx="-115" cy="8" r="9" fill="url(#warmGlow)"/>
+      <circle cx="138" cy="-32" r="1.7" fill="#b0e5e4"/>
+    </g>
+  </g>
+
+  <g opacity=".76">
+    <use href="#sparkle" color="#e7c59f" transform="translate(160 154) scale(.72)"/>
+    <use href="#sparkle" color="#b5dce7" transform="translate(501 256) scale(.62)"/>
+    <use href="#sparkle" color="#e7bfc1" transform="translate(756 94) scale(.62)"/>
+    <use href="#sparkle" color="#e6c9a4" transform="translate(1162 146) scale(.58)"/>
+    <use href="#sparkle" color="#a8dfe4" transform="translate(1802 160) scale(.7)"/>
+    <use href="#sparkle" color="#e7bea8" transform="translate(1838 674) scale(.64)"/>
+    <use href="#sparkle" color="#d9c8e8" transform="translate(720 602) scale(.62)"/>
+    <use href="#sparkle" color="#eed4ac" transform="translate(1084 438) scale(.54)"/>
+    <use href="#sparkle" color="#abdce4" transform="translate(414 704) scale(.55)"/>
+    <use href="#sparkle" color="#e4c6a1" transform="translate(1622 874) scale(.58)"/>
+    <g color="#e7caa4">
+      <use href="#dot" x="262" y="370"/><use href="#dot" x="612" y="138"/><use href="#dot" x="849" y="290"/><use href="#dot" x="1742" y="452"/><use href="#dot" x="1580" y="712"/><use href="#dot" x="1042" y="826"/><use href="#dot" x="492" y="536"/><use href="#dot" x="86" y="612"/>
+    </g>
+    <g color="#98d8df">
+      <use href="#dot" x="352" y="94"/><use href="#dot" x="690" y="406"/><use href="#dot" x="1248" y="70"/><use href="#dot" x="1774" y="836"/><use href="#dot" x="1488" y="932"/><use href="#dot" x="884" y="726"/><use href="#dot" x="110" y="756"/><use href="#dot" x="580" y="978"/>
+    </g>
+    <g color="#dcaeb9">
+      <use href="#dot" x="448" y="188"/><use href="#dot" x="912" y="60"/><use href="#dot" x="1678" y="236"/><use href="#dot" x="1288" y="618"/><use href="#dot" x="736" y="786"/><use href="#dot" x="304" y="984"/><use href="#dot" x="1852" y="974"/>
+    </g>
+    <g color="#fff1d8">
+      <circle cx="602" cy="200" r="1.4"/><circle cx="1048" cy="250" r="1.2"/><circle cx="1714" cy="588" r="1.6"/><circle cx="1348" cy="806" r="1.3"/><circle cx="468" cy="882" r="1.5"/><circle cx="162" cy="46" r="1.2"/><circle cx="790" cy="516" r="1.1"/><circle cx="1574" cy="134" r="1.3"/>
+    </g>
+  </g>
+</svg>

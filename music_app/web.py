@@ -3,8 +3,10 @@ from dataclasses import asdict
 from datetime import timedelta
 import json
 from math import ceil
+from pathlib import Path
+from time import monotonic
 
-from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, url_for
+from flask import Blueprint, abort, current_app, flash, g, jsonify, redirect, render_template, request, session, url_for
 from sqlalchemy import func, select
 
 from .auth import login_required
@@ -25,6 +27,7 @@ from .services import (
 
 bp = Blueprint("web", __name__)
 api = Blueprint("api", __name__, url_prefix="/api")
+PLAYABLE_NETEASE = json.loads(Path(__file__).with_name("playable_netease.json").read_text(encoding="utf-8"))
 COMMENT_TERMS = (
     "旋律", "钢琴", "好听", "喜欢", "安静", "治愈", "想念", "好美",
     "放松", "温柔", "晚安", "夏天", "循环", "回忆", "感动", "舒服",
@@ -59,6 +62,7 @@ def search_args():
         request.args.get("tag", ""),
         request.args.get("sort", "popular"),
         request.args.get("page", default=1, type=int),
+        request.args.get("song_page", default=1, type=int),
     )
 
 
@@ -81,8 +85,12 @@ def catalog_context(page):
 def discover():
     db = get_db()
     page = search_catalog(db, *search_args())
+    featured = featured_playlist(db, session.get("featured_playlist_id"),
+                                 rotate=not page.q and not page.tag and page.page == 1)
+    if featured is not None:
+        session["featured_playlist_id"] = featured.id
     return render_template(
-        "discover.html", active="discover", title="发现音乐", featured=featured_playlist(db),
+        "discover.html", active="discover", title="发现音乐", featured=featured,
         **catalog_context(page),
     )
 
@@ -92,7 +100,11 @@ def playlists():
     page = search_catalog(get_db(), *search_args())
     return jsonify(
         items=[playlist_json(item) for item in page.items],
+        songs=[{"id": song.id, "name": song.name, "artist": song.artist, "playlist_id": song.playlist_id,
+                "url": url_for("web.playlist", item_id=song.playlist_id, _anchor="track-" + song.id)}
+               for song in page.songs],
         page=page.page, pages=page.pages, total=page.total,
+        song_page=page.song_page, song_pages=page.song_pages, song_total=page.song_total,
         q=page.q, tag=page.tag, sort=page.sort,
         fragment=render_template("fragments/catalog.html", **catalog_context(page)),
     )
@@ -120,34 +132,58 @@ def get_playlist(db, item_id):
     return item
 
 
+def public_playlist(item_id):
+    # 缓存 SQL 结果行，不跨请求保留 Session、用户身份、评分或 CSRF。
+    def load():
+        db = get_db()
+        catalog = select(Playlist.__table__).where(Playlist.dataset_kind == dataset_kind())
+        item = db.execute(catalog.where(Playlist.id == item_id)).first()
+        if not item:
+            abort(404)
+        related = db.execute(
+            catalog.where(Playlist.id != item.id, Playlist.category == item.category)
+            .order_by(Playlist.play_count.desc(), Playlist.id).limit(3)
+        ).all() if item.category else []
+        return item, list_songs(db, item.id), related, playlist_comments(db, item.id)
+
+    started = monotonic()
+    result, g.cache_hit = current_app.extensions["playlist_cache"].read((dataset_kind(), item_id), load)
+    g.catalog_ms = (monotonic() - started) * 1000
+    return result
+
+
 @bp.get("/playlists/<item_id>")
 def playlist(item_id):
-    db = get_db()
-    item = get_playlist(db, item_id)
-    rating = db.get(UserRating, (g.user.id, item_id)) if g.user else None
-    songs = list_songs(db, item_id)
-    related = [
-        row for row in db.scalars(
-            catalog_statement().where(
-                Playlist.id != item.id, Playlist.category == item.category,
-            ).order_by(Playlist.play_count.desc(), Playlist.id).limit(3)
-        )
-    ] if item.category else []
-    comments = playlist_comments(db, item_id)
-    return render_template(
-        "playlist.html", title=item.name, item=item, rating=rating, songs=songs, related=related,
-        discussions=comments,
+    item, songs, related, comments = public_playlist(item_id)
+    playable = {
+        song.id: PLAYABLE_NETEASE[song.id] for song, _ in songs if song.id in PLAYABLE_NETEASE
+    } if item.source_url and item.source_url.startswith("https://music.163.com/") else {}
+    started = monotonic()
+    html = render_template(
+        "playlist.html", active="playlist", title=item.name, item=item, rating=g.get("rating"), songs=songs, related=related,
+        discussions=comments, expanded=request.args.get("comments"), playable=playable,
     )
+    g.render_ms = (monotonic() - started) * 1000
+    return html
 
 
 @api.get("/playlists/<item_id>")
 def playlist_info(item_id):
-    db = get_db()
-    item = get_playlist(db, item_id)
+    item, songs, _, _ = public_playlist(item_id)
+    if request.method == "HEAD":
+        return "", 200
     return jsonify(
         **playlist_json(item), description=item.description, source_url=item.source_url,
-        songs=[{"id": row.id, "name": row.name, "artist": row.artist} for row, _ in list_songs(db, item_id)],
+        songs=[{"id": row.id, "name": row.name, "artist": row.artist} for row, _ in songs],
     )
+
+
+@api.get("/playlists/<item_id>/comments/<song_id>")
+def song_comments(item_id, song_id):
+    rows = public_playlist(item_id)[3].get(song_id)
+    if not rows:
+        abort(404)
+    return render_template("fragments/comments.html", rows=rows)
 
 
 @bp.post("/playlists/<item_id>/rating")

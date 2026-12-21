@@ -10,7 +10,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
 from .login_limit import claim_login, finish_login
-from .models import User
+from .models import User, UserRating
 from .preferences import canonical
 
 
@@ -33,7 +33,18 @@ def prepare_request():
             abort(403)
     g.user = None
     user_id = session.get("user_id")
-    if user_id is not None and request.endpoint not in ("static", "favicon", "health", "auth.logout"):
+    if user_id is not None and request.endpoint == "web.playlist":
+        # 个人评分和登录状态每次读库，不能混入公共缓存。
+        row = get_db().execute(
+            select(User, UserRating).outerjoin(
+                UserRating, (UserRating.user_id == User.id) &
+                (UserRating.playlist_id == request.view_args["item_id"])
+            ).where(User.id == user_id)
+        ).first()
+        if row:
+            g.user, g.rating = row
+    elif user_id is not None and request.endpoint not in (
+            "static", "favicon", "health", "auth.logout", "api.playlist_info", "api.song_comments"):
         g.user = get_db().get(User, user_id)
 
 

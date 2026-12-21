@@ -35,6 +35,7 @@
   <div class="card-art">
     {{ cover(item, eager=eager) }}
     {% if item.play_count is not none %}<span class="play-count">{{ icon('headphones', 14) }} <span>{{ item.play_count|compact_number }}</span><span class="sr-only">次播放</span></span>{% endif %}
+    <span class="card-open" aria-hidden="true">{{ icon('arrow', 18) }}</span>
   </div>
   <span class="card-title" title="{{ item.name }}">{{ item.name }}</span>
   <span class="card-meta">

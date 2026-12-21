@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% from "components.html" import icon with context %}
 {% block content %}
-<div class="page-heading">
-  <div><h1>音乐偏好</h1><p>告诉我们你喜欢的风格、场景和心情。</p></div>
+<div class="page-heading interior-heading">
+  <div><span class="section-kicker">SONIC IDENTITY · TUNE YOUR FREQUENCY</span><h1>音乐偏好</h1><p>告诉我们你喜欢的风格、场景和心情。</p></div>
 </div>
 <form class="form-panel profile-panel stack-form" method="post" data-form-errors>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

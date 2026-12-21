@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="200" viewBox="0 0 250 100" role="img" aria-labelledby="title">
+  <title id="title">声屿 SHENGYU</title>
+  <defs>
+    <linearGradient id="tide" x1=".2" y1="0" x2=".75" y2="1">
+      <stop stop-color="#f2fff5"/>
+      <stop offset=".5" stop-color="#a7eee1"/>
+      <stop offset="1" stop-color="#95b5ff"/>
+    </linearGradient>
+  </defs>
+  <style>
+    @media (max-width: 104px) {
+      #english { display: none }
+      #name { transform: translateY(12px) }
+    }
+  </style>
+  <g id="island" fill="url(#tide)">
+    <path d="M1 60C25 56 27 16 44 16C61 16 57 52 76 52C57 67 51 34 44 34C35 34 31 65 1 60Z"/>
+    <path d="M5 77C28 72 32 46 43 46C56 46 51 94 99 39C88 68 77 84 62 84C46 84 47 65 39 65C31 65 22 80 5 77Z"/>
+    <path fill="#ffdc9f" d="M77 7C79.5 21 82 23.5 94 26C82 28.5 79.5 31 77 45C74.5 31 72 28.5 60 26C72 23.5 74.5 21 77 7Z"/>
+  </g>
+  <g id="name" fill="#eff8f6">
+    <g transform="translate(120 10) scale(.57)">
+      <path fill-rule="evenodd" d="M2 17H44V2L60 5L56 9V17H78L85 9L97 19L95 22H56V35H73L80 28L91 37L89 40H10L8 35H44V22H4ZM14 46L26 51H74L79 45L92 53L87 57V77L76 80V74H25Q22 90 3 99L1 97Q14 84 14 62ZM26 56V69H45V56ZM56 56V69H76V56Z"/>
+      <path transform="translate(114)" d="M1 28L13 31L10 35V71H18V6L31 9L27 13V71H35V28L46 31L43 35V80L35 83V76H10V84L1 87ZM58 2L72 6L68 10L66 20H80L87 11L98 22L96 25H65L62 43H83L88 37L99 45L95 49Q93 80 90 88Q87 96 74 97Q73 89 61 86V83Q78 85 79 82Q82 76 84 48H61L56 53L49 46L52 42ZM49 63H65L71 55L80 65L79 68H50Z"/>
+    </g>
+  </g>
+  <path id="english" transform="translate(3 0) scale(.97 1)" fill="none" stroke="#a6c5cf" stroke-width="2.3" d="M132 78C129 75 123 76 123 79.5C123 84 132 82 132 86.5S125 91 122 88M141 76V90M151 76V90M141 83H151M170 77H161V89H170M161 83H169M179 90V79L189 87V76M209 78.5C205 74 198 76.5 198 83S205 92 209 88V83H204M217 76L222.5 84L228 76M222.5 84V90M236 76V85A5 5 0 0 0 246 85V76"/>
+</svg>

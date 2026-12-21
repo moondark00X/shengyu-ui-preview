@@ -1,29 +1,66 @@
 {% extends "base.html" %}
 {% from "components.html" import cover, icon with context %}
 {% block content %}
-<section class="hero" data-discovery-hero {% if catalog.q or catalog.tag or catalog.page > 1 %}hidden{% endif %} aria-labelledby="discover-title">
+<section class="hero" data-discovery-hero {% if catalog.q %}hidden{% endif %} aria-labelledby="discover-title">
+  <div class="hero-atmosphere" aria-hidden="true">
+    <canvas id="sound-sculpture"></canvas>
+    <span class="hero-glow hero-glow-one"></span>
+    <span class="hero-glow hero-glow-two"></span>
+    <span class="light-beam light-beam-one"></span>
+    <span class="light-beam light-beam-two"></span>
+  </div>
+  <span class="hero-watermark" aria-hidden="true">SHENGYU</span>
+  <span class="hero-index" aria-hidden="true">PRIVATE SOUND ISLAND · 30° 14′ N</span>
   <div class="hero-copy">
-    <h1 id="discover-title">今天，想听点什么？</h1>
-    <p>从一份歌单开始，找到喜欢的声音。</p>
+    <span class="hero-eyebrow"><i aria-hidden="true"></i> 私人声音岛屿 <span>/</span> DIGITAL ACOUSTIC SCULPTURE</span>
+    <h1 id="discover-title">今天，想听点<br><span>什么？</span></h1>
+    <p class="hero-english" aria-hidden="true">What does your silence sound like?</p>
+    <p class="hero-intro">让旋律靠岸，让情绪显影。<br>在一座只为你的声音岛屿，收藏此刻的波长。</p>
     <div class="hero-actions">
-      <a class="button button-primary" href="{{ url_for('web.recommendations') }}">{{ icon('spark', 17) }} 为你推荐</a>
-      <a class="inline-link" href="#explore">浏览歌单 {{ icon('arrow', 17) }}</a>
+      <a class="button button-primary" href="{{ url_for('web.recommendations') }}">{{ icon('spark', 17) }} 进入我的声场</a>
+      <a class="inline-link" href="#explore">探索声音档案 {{ icon('arrow', 17) }}</a>
+    </div>
+    <div class="hero-signature" aria-hidden="true">
+      <span class="mini-equalizer"><i></i><i></i><i></i><i></i><i></i></span>
+      <span>GENERATIVE FREQUENCY · SESSION 001</span>
     </div>
   </div>
   {% if featured %}
-  <a class="feature-card" href="{{ url_for('web.playlist', item_id=featured.id) }}">
-    {{ cover(featured, 'feature', eager=true) }}
-    <span class="feature-shade"></span>
-    <span class="feature-caption">
-      <span class="feature-text">
-        <span class="feature-label">精选歌单{% if featured.category %} · {{ featured.category }}{% endif %}</span>
-        <strong>{{ featured.name }}</strong>
+  <div class="hero-visual">
+    <span class="hero-orbit orbit-one" aria-hidden="true"></span>
+    <span class="hero-orbit orbit-two" aria-hidden="true"></span>
+    <span class="sculpture-coordinate coordinate-top" aria-hidden="true">FREQUENCY<br>432.08 HZ</span>
+    <span class="sculpture-coordinate coordinate-side" aria-hidden="true">OBJECT — 001</span>
+    <a class="feature-card" href="{{ url_for('web.playlist', item_id=featured.id) }}" aria-label="聆听精选歌单：{{ featured.name }}">
+      {{ cover(featured, 'feature', eager=true) }}
+      <span class="feature-shade" aria-hidden="true"></span>
+      <span class="record-grooves" aria-hidden="true"></span>
+      <span class="record-spindle" aria-hidden="true"></span>
+      <span class="feature-caption">
+        <span class="feature-text">
+          <span class="feature-label"><i aria-hidden="true"></i>NOW RESONATING{% if featured.category %} · {{ featured.category }}{% endif %}</span>
+          <strong>{{ featured.name }}</strong>
+          <span class="feature-subline">SELECTED SOUND OBJECT {{ icon('arrow', 14) }}</span>
+        </span>
+        <span class="feature-arrow">{{ icon('arrow', 20) }}</span>
       </span>
-      <span class="feature-arrow">{{ icon('arrow', 20) }}</span>
-    </span>
-  </a>
+    </a>
+    <span class="sculpture-shadow" aria-hidden="true"></span>
+  </div>
   {% endif %}
+  <a class="scroll-cue" href="#explore" aria-label="向下探索歌单"><span>SCROLL TO EXPLORE</span><i aria-hidden="true"></i></a>
+  <div class="spectrum-totem" aria-hidden="true">
+    <canvas id="ambient-spectrum"></canvas>
+    <span>LIVE ACOUSTIC FIELD <i></i> 48 KHZ</span>
+  </div>
 </section>
+
+<div class="discovery-marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>FIND YOUR SOUND <i></i> 听见另一种心情 <i></i> MUSIC IS A PLACE <i></i> 在声音里靠岸 <i></i></span>
+    <span>FIND YOUR SOUND <i></i> 听见另一种心情 <i></i> MUSIC IS A PLACE <i></i> 在声音里靠岸 <i></i></span>
+  </div>
+</div>
 
 <section id="explore" aria-label="歌单搜索与筛选" data-discovery data-endpoint="{{ url_for('api.playlists') }}" data-history-endpoint="{{ url_for('api.search_history') }}">
   <p class="sr-only" role="status" data-search-announcement></p>

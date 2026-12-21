@@ -1,0 +1,146 @@
+{
+  "version": "1.0.0",
+  "evaluated_at": "2026-12-19T07:23:19+00:00",
+  "synthetic": true,
+  "catalog_sha256": "baceb4d30318f3fedd11eb0c45f54e24ff77255ef76288467b3fb04551546ceb",
+  "seed": 42,
+  "k": 10,
+  "item_count": 47,
+  "rated_users": 24,
+  "sparse_users": 0,
+  "test_users": 24,
+  "train_count": 312,
+  "validation_count": 96,
+  "test_count": 120,
+  "test_users_without_positive": 7,
+  "split": "按用户固定随机留出 60% / 20% / 20%，少于十条评分的用户仅供训练邻居",
+  "ranking": {
+    "hybrid": {
+      "precision": 0.06470588235294118,
+      "recall": 0.35294117647058826,
+      "hit_rate": 0.5294117647058824,
+      "ndcg": 0.1721607398952425,
+      "coverage": 0.9148936170212766,
+      "positive_users": 17,
+      "primary_fraction": null
+    },
+    "popularity": {
+      "precision": 0.0411764705882353,
+      "recall": 0.2549019607843137,
+      "hit_rate": 0.4117647058823529,
+      "ndcg": 0.09114182567314992,
+      "coverage": 0.40425531914893614,
+      "positive_users": 17,
+      "primary_fraction": null
+    },
+    "content": {
+      "precision": 0.058823529411764705,
+      "recall": 0.3235294117647059,
+      "hit_rate": 0.47058823529411764,
+      "ndcg": 0.1769476105522194,
+      "coverage": 0.9148936170212766,
+      "positive_users": 17,
+      "primary_fraction": null
+    },
+    "user_cf": {
+      "precision": 0.06470588235294118,
+      "recall": 0.39215686274509803,
+      "hit_rate": 0.6470588235294118,
+      "ndcg": 0.18910272903376757,
+      "coverage": 0.8297872340425532,
+      "positive_users": 17,
+      "primary_fraction": 1.0
+    },
+    "item_cf": {
+      "precision": 0.058823529411764705,
+      "recall": 0.28431372549019607,
+      "hit_rate": 0.47058823529411764,
+      "ndcg": 0.15728780206676707,
+      "coverage": 0.9574468085106383,
+      "positive_users": 17,
+      "primary_fraction": 1.0
+    },
+    "hybrid_no_user": {
+      "precision": 0.06470588235294118,
+      "recall": 0.3431372549019608,
+      "hit_rate": 0.5294117647058824,
+      "ndcg": 0.18885247678815978,
+      "coverage": 0.8936170212765957,
+      "positive_users": 17,
+      "primary_fraction": null
+    },
+    "hybrid_no_item": {
+      "precision": 0.058823529411764705,
+      "recall": 0.3235294117647059,
+      "hit_rate": 0.5294117647058824,
+      "ndcg": 0.15815787951715604,
+      "coverage": 0.9361702127659575,
+      "positive_users": 17,
+      "primary_fraction": null
+    }
+  },
+  "prediction": {
+    "user_cf": {
+      "mae": 0.883213672276487,
+      "rmse": 1.091930702895392,
+      "coverage": 0.9666666666666667,
+      "predictions": 116,
+      "shared": {
+        "mae": 0.8809112836141978,
+        "rmse": 1.0914406402424104,
+        "coverage": 1.0,
+        "predictions": 112
+      }
+    },
+    "item_cf": {
+      "mae": 0.9598828999984408,
+      "rmse": 1.1685795696830124,
+      "coverage": 0.9416666666666667,
+      "predictions": 113,
+      "shared": {
+        "mae": 0.9676987156258097,
+        "rmse": 1.1737576852207783,
+        "coverage": 1.0,
+        "predictions": 112
+      }
+    }
+  },
+  "weights": {
+    "content": 0.45,
+    "user_cf": 0.15,
+    "item_cf": 0.15,
+    "popularity": 0.25
+  },
+  "validation_trials": [
+    {
+      "weights": {
+        "content": 0.35,
+        "user_cf": 0.25,
+        "item_cf": 0.25,
+        "popularity": 0.15
+      },
+      "ndcg": 0.19232038502738072
+    },
+    {
+      "weights": {
+        "content": 0.45,
+        "user_cf": 0.15,
+        "item_cf": 0.15,
+        "popularity": 0.25
+      },
+      "ndcg": 0.22396474312239073
+    },
+    {
+      "weights": {
+        "content": 0.25,
+        "user_cf": 0.3,
+        "item_cf": 0.3,
+        "popularity": 0.15
+      },
+      "ndcg": 0.17094857698838278
+    }
+  ],
+  "excluded_test_ratings": 0,
+  "snapshot_sha256": "86c9bd4a8a70b7959c8f0ed505325f6da8b98537936c8af8ec70d181a58e217f",
+  "snapshot": "snapshots/86c9bd4a8a70b7959c8f0ed505325f6da8b98537936c8af8ec70d181a58e217f.json"
+}

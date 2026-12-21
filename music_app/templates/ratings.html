@@ -1,12 +1,16 @@
 {% extends "base.html" %}
 {% from "components.html" import cover, icon, rating_form with context %}
 {% block content %}
-<div class="page-heading"><div><h1>我的评分</h1><p>{{ total }} 份已评分歌单</p></div><a class="button button-secondary" href="{{ url_for('web.discover') }}">浏览歌单 {{ icon('arrow', 16) }}</a></div>
+<div class="page-heading interior-heading ratings-heading">
+  <div><span class="section-kicker">PERSONAL FREQUENCY ARCHIVE · YOUR RATINGS</span><h1>我的评分</h1><p>{{ total }} 份已评分歌单</p></div>
+  <a class="button button-secondary" href="{{ url_for('web.discover') }}">浏览歌单 {{ icon('arrow', 16) }}</a>
+</div>
 {% if ratings %}
-<ul class="rating-list">
+{% set rating_notes = {5: '潮汐共鸣', 4: '长夜回响', 3: '恰好合拍', 2: '微风经过', 1: '初听微光'} %}
+<ul class="rating-list" data-rating-notes='{{ rating_notes|tojson }}'>
   {% for rating, item in ratings %}
-  <li>
-    <a class="rating-item-link" href="{{ url_for('web.playlist', item_id=item.id) }}">{{ cover(item, 'small') }}<span><strong>{{ item.name }}</strong><small>{{ rating.updated_at.strftime('%Y-%m-%d') }}</small></span></a>
+  <li class="rating-card rating-{{ rating.stars }}" style="--rating: {{ rating.stars }}">
+    <a class="rating-item-link" href="{{ url_for('web.playlist', item_id=item.id) }}">{{ cover(item, 'small') }}<span><strong>{{ item.name }}</strong><small><time data-rating-date datetime="{{ rating.updated_at.strftime('%Y-%m-%d') }}">{{ rating.updated_at.strftime('%Y-%m-%d') }}</time><em data-rating-note>{{ rating.stars }} STAR · {{ rating_notes[rating.stars] }}</em></small></span></a>
     {{ rating_form(item, rating, csrf_token(), 'ratings') }}
   </li>
   {% endfor %}

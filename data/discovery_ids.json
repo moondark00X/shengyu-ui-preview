@@ -1,0 +1,76 @@
+{
+  "sources": [
+    {
+      "url": "https://music.163.com/discover/playlist/",
+      "category": null,
+      "selected": 10
+    },
+    {
+      "url": "https://music.163.com/discover/playlist/?cat=%E5%8D%8E%E8%AF%AD",
+      "category": "华语",
+      "selected": 4
+    },
+    {
+      "url": "https://music.163.com/discover/playlist/?cat=%E6%B0%91%E8%B0%A3",
+      "category": "民谣",
+      "selected": 4
+    },
+    {
+      "url": "https://music.163.com/discover/playlist/?cat=%E7%88%B5%E5%A3%AB",
+      "category": "爵士",
+      "selected": 4
+    },
+    {
+      "url": "https://music.163.com/discover/playlist/?cat=%E7%94%B5%E5%AD%90",
+      "category": "电子",
+      "selected": 4
+    },
+    {
+      "url": "https://music.163.com/discover/playlist/?cat=%E6%91%87%E6%BB%9A",
+      "category": "摇滚",
+      "selected": 4
+    },
+    {
+      "url": "https://music.163.com/discover/playlist/?cat=%E5%8F%A4%E5%85%B8",
+      "category": "古典",
+      "selected": 4
+    }
+  ],
+  "items": {
+    "18384003099": "轻音乐",
+    "18359211192": null,
+    "18309787841": null,
+    "18510140895": null,
+    "18374591158": null,
+    "17429985859": null,
+    "18428485896": null,
+    "18255162292": null,
+    "26467411": null,
+    "18516805934": null,
+    "18339554377": null,
+    "8113289667": "华语",
+    "5172410111": "华语",
+    "13432605645": "华语",
+    "6685670200": "华语",
+    "5320294514": "民谣",
+    "8759145201": "民谣",
+    "8758918202": "民谣",
+    "13432615643": "民谣",
+    "8533371205": "爵士",
+    "8296764160": "爵士",
+    "9102008200": "爵士",
+    "17586837371": "爵士",
+    "12593574642": "电子",
+    "8448171200": "电子",
+    "8756948200": "电子",
+    "17809909373": "电子",
+    "6686195351": "摇滚",
+    "17796443372": "摇滚",
+    "7461646215": "摇滚",
+    "9135688200": "摇滚",
+    "2769933965": "古典",
+    "8264258441": "古典",
+    "6686195774": "古典",
+    "8548857210": "古典"
+  }
+}

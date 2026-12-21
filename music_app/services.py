@@ -2,10 +2,11 @@ from collections import defaultdict
 from dataclasses import dataclass
 from math import ceil
 import re
+from random import choice
 from uuid import uuid4
 
 from flask import current_app, url_for
-from sqlalchemy import func, select
+from sqlalchemy import and_, case, func, or_, select
 
 from .exclusions import is_test_rating
 from .models import (
@@ -60,16 +61,48 @@ class CatalogPage:
     page: int
     pages: int
     total: int
+    songs: list
+    song_page: int
+    song_pages: int
+    song_total: int
 
 
-def search_catalog(db, q="", tag="", sort="popular", page=1):
+def search_catalog(db, q="", tag="", sort="popular", page=1, song_page=1):
     q, tag = q.strip()[:120], tag.strip()[:32]
     sort = sort if sort in SORTS else "popular"
     stmt = catalog_statement()
-    for word in canonical(q).split():
-        stmt = stmt.where(Playlist.search_text.contains(word, autoescape=True))
+    words = canonical(q).split()
     if tag:
         stmt = stmt.where(Playlist.tag_index.contains(f"|{canonical(tag)}|", autoescape=True))
+    songs, song_total, song_pages = [], 0, 1
+    if words:
+        # 所有关键词必须来自同一首歌或同一份歌单的元数据。
+        track_match = and_(*(
+            or_(func.lower(Song.name).contains(word, autoescape=True),
+                func.lower(Song.artist).contains(word, autoescape=True))
+            for word in words
+        ))
+        playlist_match = and_(*(Playlist.search_text.contains(word, autoescape=True) for word in words))
+        matching_playlists = select(PlaylistSong.playlist_id).join(Song, Song.id == PlaylistSong.song_id).where(track_match)
+        stmt = stmt.where(or_(playlist_match, Playlist.id.in_(matching_playlists)))
+
+        track_stmt = (
+            select(Song.id, Song.name, Song.artist, func.min(Playlist.id).label("playlist_id"))
+            .select_from(Song).join(PlaylistSong, PlaylistSong.song_id == Song.id)
+            .join(Playlist, Playlist.id == PlaylistSong.playlist_id)
+            .where(Playlist.dataset_kind == dataset_kind(), track_match)
+        )
+        if tag:
+            track_stmt = track_stmt.where(Playlist.tag_index.contains(f"|{canonical(tag)}|", autoescape=True))
+        track_stmt = track_stmt.group_by(Song.id, Song.name, Song.artist)
+        song_total = db.scalar(select(func.count()).select_from(track_stmt.subquery())) or 0
+        song_pages = max(1, ceil(song_total / PAGE_SIZE))
+        song_page = min(song_pages, max(1, song_page))
+        exact_match = case((or_(func.lower(Song.name) == canonical(q), func.lower(Song.artist) == canonical(q)), 0), else_=1)
+        songs = db.execute(track_stmt.order_by(exact_match, Song.name, Song.artist, Song.id)
+                           .offset((song_page - 1) * PAGE_SIZE).limit(PAGE_SIZE)).all()
+    else:
+        song_page = 1
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     pages = max(1, ceil(total / PAGE_SIZE))
     page = min(pages, max(1, page))
@@ -77,23 +110,29 @@ def search_catalog(db, q="", tag="", sort="popular", page=1):
     rows = db.scalars(
         stmt.order_by(column.desc(), Playlist.id).offset((page - 1) * PAGE_SIZE).limit(PAGE_SIZE),
     ).all()
-    return CatalogPage(rows, q, tag, sort, page, pages, total)
+    return CatalogPage(rows, q, tag, sort, page, pages, total, songs, song_page, song_pages, song_total)
 
 
-def featured_playlist(db):
-    selected = playlist_by_id(db, "18516805934")
-    if selected is not None:
-        return selected
-    return db.scalar(catalog_statement().order_by(Playlist.play_count.desc(), Playlist.id).limit(1))
+def featured_playlist(db, previous_id=None, rotate=True):
+    candidates = db.scalars(catalog_statement().order_by(Playlist.id)).all()
+    if not candidates:
+        return None
+    previous = next((item for item in candidates if item.id == previous_id), None)
+    if previous is not None and not rotate:
+        return previous
+    # 优先使用已存储的本地封面，避免首页首次访问额外等待第三方图片。
+    pool = [item for item in candidates if item.cover_asset] or candidates
+    return choice([item for item in pool if item.id != previous_id] or pool)
 
 
 def list_songs(db, playlist_id):
-    return db.execute(
-        select(Song, PlaylistSong.position)
+    rows = db.execute(
+        select(Song.id, Song.name, Song.artist, PlaylistSong.position)
         .join(PlaylistSong, PlaylistSong.song_id == Song.id)
         .where(PlaylistSong.playlist_id == playlist_id)
         .order_by(PlaylistSong.position),
     ).all()
+    return [(row, row.position) for row in rows]
 
 
 MUSIC_WORDS = re.compile(r"旋律|前奏|副歌|配乐|歌词|曲子|耳机|循环|钢琴|吉他|音色|节奏|编曲|听|歌|唱|音乐")

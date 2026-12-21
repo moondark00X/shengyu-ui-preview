@@ -145,7 +145,7 @@ def bootstrap(app, private, sample_path=FINAL_DATASET):
 
 def main():
     parser = argparse.ArgumentParser(description="启动声屿歌单推荐系统")
-    parser.add_argument("--mode", choices=("preview", "demo"), default="preview")
+    parser.add_argument("--mode", choices=("mysql", "preview", "demo"), default=os.environ.get("MUSIC_APP_MODE", "mysql"))
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--no-bootstrap", action="store_true", help="使用已初始化的数据库")
     args = parser.parse_args()
@@ -153,8 +153,13 @@ def main():
         parser.error("端口须在 1024–65535。")
 
     private = None
+    url = os.environ.get("MUSIC_DATABASE_URL")
     try:
-        app = create_app({"MODE": args.mode, "DATABASE_URL": None})
+        if args.mode == "mysql" and not url:
+            url, private = portable_mysql()
+        elif args.mode != "mysql":
+            url = None
+        app = create_app({"MODE": args.mode, "DATABASE_URL": url})
         if not args.no_bootstrap:
             bootstrap(app, private)
     except (RuntimeError, DatabaseUnavailable, SQLAlchemyError, OSError, ValueError, KeyError) as error:

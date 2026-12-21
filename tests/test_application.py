@@ -69,6 +69,42 @@ class ApplicationTests(unittest.TestCase):
         self.assertEqual(self.client.get("/api/playlists?tag=爵士").json["total"], 7)
         self.assertEqual(self.client.get("/playlists/not-found").status_code, 404)
 
+    def test_song_artist_search_deduplicates_and_preserves_playlist_filters(self):
+        data = catalog()
+        shared = {"id": "track-test", "name": "Lemon", "artist": "米津玄師"}
+        unique = [{"id": f"artist-song-{index}", "name": f"曲目 {index:02d}", "artist": "共同歌手"}
+                  for index in range(13)]
+        data["playlists"][0]["songs"] += [shared, *unique]
+        data["playlists"][7]["songs"] += [shared]
+        data["playlists"][1]["songs"] += [{"id": "other-track", "name": "Lemon", "artist": "其他歌手"}]
+        with self.app.app_context():
+            ingest_dataset(get_db(), data, "real")
+        response = self.client.get("/api/playlists", query_string={"q": "lemon 米津玄師"}).json
+        self.assertEqual((response["song_total"], response["total"]), (1, 2))
+        self.assertEqual(response["songs"][0]["id"], "track-test")
+        self.assertIn("#track-track-test", response["songs"][0]["url"])
+        self.assertIn('id="track-track-test"', self.client.get("/playlists/1").get_data(as_text=True))
+        response = self.client.get("/api/playlists", query_string={"q": "米津玄師", "tag": "爵士"}).json
+        self.assertEqual((response["song_total"], response["total"]), (1, 1))
+        self.assertEqual(response["songs"][0]["playlist_id"], "8")
+        first = self.client.get("/api/playlists", query_string={"q": "共同歌手"}).json
+        second = self.client.get("/api/playlists", query_string={"q": "共同歌手", "song_page": 2}).json
+        self.assertEqual((first["song_total"], len(first["songs"]), len(second["songs"])), (13, 12, 1))
+        self.assertEqual(first["total"], 1)
+        self.assertEqual(second["song_page"], 2)
+
+    def test_home_feature_changes_on_return_and_is_kept_across_pages(self):
+        self.client.get("/")
+        with self.client.session_transaction() as state:
+            first = state["featured_playlist_id"]
+        page = self.client.get("/?page=2")
+        self.assertIn('data-discovery-hero  aria-labelledby=', page.get_data(as_text=True))
+        with self.client.session_transaction() as state:
+            self.assertEqual(state["featured_playlist_id"], first)
+        self.client.get("/")
+        with self.client.session_transaction() as state:
+            self.assertNotEqual(state["featured_playlist_id"], first)
+
     def test_account_preferences_ratings_and_feedback(self):
         self.assertEqual(self.register().status_code, 200)
         csrf = self.token()
@@ -188,6 +224,46 @@ class ApplicationTests(unittest.TestCase):
             page = self.client.get(path).get_data(as_text=True)
             self.assertIn("二次更新", page)
             self.assertNotIn("第一次听到", page)
+
+    def test_warm_playlist_never_reuses_rating_or_session(self):
+        cache = self.app.extensions["playlist_cache"]
+        cache.ttl = 300
+        warm = self.client.head("/api/playlists/1")
+        self.assertEqual(warm.headers["X-Catalog-Cache"], "miss")
+        self.assertNotIn("Set-Cookie", warm.headers)
+        self.register()
+        self.put_json("/api/ratings/1", {"stars": 4})
+        page = self.client.get("/playlists/1")
+        self.assertEqual(page.headers["X-Catalog-Cache"], "hit")
+        self.assertEqual(page.headers["Cache-Control"], "no-store")
+        self.assertIn("render;dur=", page.headers["Server-Timing"])
+        self.assertIn(b'data-confirmed="4"', page.data)
+        self.put_json("/api/ratings/1", {"stars": 2})
+        self.assertIn(b'data-confirmed="2"', self.client.get("/playlists/1").data)
+        other = self.app.test_client()
+        self.assertNotIn(b"data-confirmed", other.get("/playlists/1").data)
+        self.assertNotIn(self.token().encode(), other.get("/playlists/1").data)
+        self.client = other
+        self.register("second_listener")
+        self.assertIn(b'data-confirmed=""', self.client.get("/playlists/1").data)
+        with patch("music_app.performance.monotonic", return_value=10**12):
+            self.assertEqual(self.client.get("/playlists/1").headers["X-Catalog-Cache"], "miss")
+
+    def test_lazy_comments_are_scoped_and_have_html_fallback(self):
+        data = catalog()
+        data["playlists"][1]["songs"] = [{"id": "202", "name": "另一曲"}]
+        data["comments"] = [
+            {"id": "one", "song_id": "101", "body": "旋律好听真动人", "liked_count": 8},
+            {"id": "two", "song_id": "101", "body": "余下的<文本>"},
+        ]
+        with self.app.app_context():
+            ingest_dataset(get_db(), data, "real")
+        self.assertNotIn("余下的", self.client.get("/playlists/1").get_data(as_text=True))
+        for url in ("/api/playlists/1/comments/101", "/playlists/1?comments=101"):
+            html = self.client.get(url).get_data(as_text=True)
+            self.assertIn("余下的&lt;文本&gt;", html)
+            self.assertEqual(html.count('class="song-comment"'), 2)
+        self.assertEqual(self.client.get("/api/playlists/2/comments/101").status_code, 404)
 
     def test_collaborative_demo_uses_snapshot_and_makes_no_writes(self):
         self.assertNotIn("/recommendations/demo", self.client.get("/recommendations").get_data(as_text=True))
